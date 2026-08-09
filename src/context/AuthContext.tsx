@@ -4,6 +4,9 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 import {
   loginUser as apiLogin,
   signupUser as apiSignup,
+  loginWithGoogle as apiGoogleLogin,
+  sendOtp as apiSendOtp,
+  verifyOtp as apiVerifyOtp,
   type AuthResult,
 } from "@/src/services/mockApi";
 
@@ -24,6 +27,9 @@ interface AuthContextValue {
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   signup: (name: string, email: string, password: string) => Promise<boolean>;
+  googleLogin: () => Promise<boolean>;
+  sendOtp: (email: string) => Promise<{ success: boolean; error?: string }>;
+  verifyOtp: (name: string, email: string, password: string, otp: string) => Promise<boolean>;
   logout: () => void;
   clearError: () => void;
 }
@@ -81,6 +87,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const googleLogin = useCallback(async (): Promise<boolean> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result: AuthResult = await apiGoogleLogin();
+      if (result.success && result.user) {
+        setUser(result.user);
+        setIsLoading(false);
+        return true;
+      }
+      setError(result.error || "Google sign-in failed.");
+      setIsLoading(false);
+      return false;
+    } catch {
+      setError("Something went wrong with Google sign-in.");
+      setIsLoading(false);
+      return false;
+    }
+  }, []);
+
+  const sendOtp = useCallback(async (email: string): Promise<{ success: boolean; error?: string }> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await apiSendOtp(email);
+      setIsLoading(false);
+      if (result.success) {
+        return { success: true };
+      }
+      setError(result.error || "Failed to send OTP code.");
+      return { success: false, error: result.error };
+    } catch {
+      setIsLoading(false);
+      setError("Something went wrong. Could not send OTP code.");
+      return { success: false, error: "Network error" };
+    }
+  }, []);
+
+  const verifyOtp = useCallback(async (name: string, email: string, password: string, otp: string): Promise<boolean> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result: AuthResult = await apiVerifyOtp(name, email, password, otp);
+      if (result.success && result.user) {
+        setUser(result.user);
+        setIsLoading(false);
+        return true;
+      }
+      setError(result.error || "Invalid OTP verification code.");
+      setIsLoading(false);
+      return false;
+    } catch {
+      setError("Something went wrong verifying OTP.");
+      setIsLoading(false);
+      return false;
+    }
+  }, []);
+
   const logout = useCallback(() => {
     setUser(null);
     setError(null);
@@ -99,6 +163,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error,
         login,
         signup,
+        googleLogin,
+        sendOtp,
+        verifyOtp,
         logout,
         clearError,
       }}
@@ -118,3 +185,4 @@ export function useAuth(): AuthContextValue {
   }
   return context;
 }
+

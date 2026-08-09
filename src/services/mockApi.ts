@@ -238,6 +238,66 @@ export async function loginUser(
   };
 }
 
+// TODO: replace with real API call to POST /api/auth/google
+export async function loginWithGoogle(): Promise<AuthResult> {
+  await delay(1000);
+
+  return {
+    success: true,
+    user: {
+      id: "google-user-" + Date.now(),
+      name: "Alex Morgan",
+      email: "alex.morgan@gmail.com",
+      avatar: "G",
+    },
+  };
+}
+
+// TODO: replace with real API call to POST /api/auth/send-otp
+export async function sendOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  await delay(1000);
+
+  if (email.toLowerCase() === "exists@example.com") {
+    return {
+      success: false,
+      error: "An account with this email already exists.",
+    };
+  }
+
+  return {
+    success: true,
+    message: "A 4-digit verification code has been sent to " + email,
+  };
+}
+
+// TODO: replace with real API call to POST /api/auth/verify-otp
+export async function verifyOtp(
+  name: string,
+  email: string,
+  _password: string,
+  otp: string
+): Promise<AuthResult> {
+  await delay(1200);
+
+  if (otp === "0000" || otp.length !== 4) {
+    return {
+      success: false,
+      error: "Invalid OTP code. Please enter a valid 4-digit code.",
+    };
+  }
+
+  return {
+    success: true,
+    user: {
+      id: "mock-user-" + Date.now(),
+      name,
+      email,
+      avatar: name.charAt(0).toUpperCase(),
+    },
+  };
+}
+
+
 // TODO: replace with real API call to POST /api/auth/signup
 export async function signupUser(
   name: string,
@@ -263,3 +323,4 @@ export async function signupUser(
     },
   };
 }
+
