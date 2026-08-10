@@ -67,7 +67,7 @@ export default function SignupPage() {
     e.preventDefault();
     if (!validateStep1()) return;
 
-    const res = await sendOtp(email);
+    const res = await sendOtp(name, email, password, confirmPassword);
     if (res.success) {
       setStep("otp");
       setResendTimer(30);
@@ -81,7 +81,7 @@ export default function SignupPage() {
   const handleResendOtp = async () => {
     if (!canResend || isLoading) return;
     clearError();
-    const res = await sendOtp(email);
+    const res = await sendOtp(name, email, password, confirmPassword);
     if (res.success) {
       setResendTimer(30);
       setCanResend(false);
@@ -100,7 +100,7 @@ export default function SignupPage() {
     }
     setClientError(null);
 
-    const success = await verifyOtp(name, email, password, otpCode);
+    const success = await verifyOtp(name, email, password, confirmPassword, otpCode);
     if (success) {
       router.push("/");
     }

@@ -1,11 +1,8 @@
 // =============================================================================
-// EasyFile — Mock API Service Layer
+// EasyFile — API & Mock Service Layer
 // =============================================================================
-// Every function in this file simulates a backend API call.
-// To connect to a real backend, replace the body of each function with a real
-// fetch/axios call. The function signatures and return shapes should stay the
-// same so components don't need to change.
-// =============================================================================
+
+import { apiClient, BackendUserData } from "./apiClient";
 
 export interface ProcessedFileResult {
   success: boolean;
@@ -19,10 +16,13 @@ export interface ProcessedFileResult {
 export interface AuthResult {
   success: boolean;
   user?: {
-    id: string;
+    id: string | number;
+    uuid?: string;
     name: string;
     email: string;
+    username?: string;
     avatar: string;
+    token?: string;
   };
   error?: string;
 }
@@ -51,6 +51,21 @@ export function formatBytes(bytes: number): string {
   const sizes = ["Bytes", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+}
+
+// ---------------------------------------------------------------------------
+// Helper: Map Backend User Data to Auth Shape
+// ---------------------------------------------------------------------------
+function mapBackendUser(data: BackendUserData) {
+  return {
+    id: data.id,
+    uuid: data.uuid,
+    name: data.full_name || data.username || data.email.split("@")[0],
+    email: data.email,
+    username: data.username,
+    token: data.token,
+    avatar: (data.full_name || data.email).charAt(0).toUpperCase(),
+  };
 }
 
 // =============================================================================
@@ -210,117 +225,103 @@ export async function convertJpgToWebp(file: File): Promise<ProcessedFileResult>
 }
 
 // =============================================================================
-// AUTH API FUNCTIONS
+// REAL AUTH API INTEGRATION WITH BACKEND
 // =============================================================================
 
-// TODO: replace with real API call to POST /api/auth/login
+/**
+ * Real API call to POST /access/login
+ */
 export async function loginUser(
   email: string,
   password: string
 ): Promise<AuthResult> {
-  await delay(1000);
-
-  if (password === "wrongpassword") {
+  try {
+    const data = await apiClient.login(email, password);
+    return {
+      success: true,
+      user: mapBackendUser(data),
+    };
+  } catch (err: any) {
     return {
       success: false,
-      error: "Invalid email or password. Please try again.",
+      error: err.message || "Invalid email or password. Please try again.",
     };
   }
-
-  return {
-    success: true,
-    user: {
-      id: "mock-user-1",
-      name: email.split("@")[0],
-      email,
-      avatar: email.split("@")[0].charAt(0).toUpperCase(),
-    },
-  };
 }
 
-// TODO: replace with real API call to POST /api/auth/google
+/**
+ * Real API call to GET /access/google/login
+ */
 export async function loginWithGoogle(): Promise<AuthResult> {
-  await delay(1000);
-
-  return {
-    success: true,
-    user: {
-      id: "google-user-" + Date.now(),
-      name: "Alex Morgan",
-      email: "alex.morgan@gmail.com",
-      avatar: "G",
-    },
-  };
-}
-
-// TODO: replace with real API call to POST /api/auth/send-otp
-export async function sendOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
-  await delay(1000);
-
-  if (email.toLowerCase() === "exists@example.com") {
+  try {
+    const data = await apiClient.getGoogleLoginUrl();
+    if (data && data.url) {
+      window.location.href = data.url;
+      return { success: true };
+    }
+    return { success: false, error: "Failed to get Google login URL." };
+  } catch (err: any) {
     return {
       success: false,
-      error: "An account with this email already exists.",
+      error: err.message || "Google sign-in error. Please try again.",
     };
   }
-
-  return {
-    success: true,
-    message: "A 4-digit verification code has been sent to " + email,
-  };
 }
 
-// TODO: replace with real API call to POST /api/auth/verify-otp
-export async function verifyOtp(
-  name: string,
+/**
+ * Real API call to POST /access/signup/otp/send
+ */
+export async function sendOtp(
+  fullName: string,
   email: string,
-  _password: string,
+  password: string,
+  confirmPassword: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const msg = await apiClient.sendSignupOtp(
+      fullName,
+      email,
+      password,
+      confirmPassword
+    );
+    return {
+      success: true,
+      message: typeof msg === "string" ? msg : "OTP sent successfully",
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Failed to send OTP code. Please try again.",
+    };
+  }
+}
+
+/**
+ * Real API call to POST /access/signup/otp/verify
+ */
+export async function verifyOtp(
+  fullName: string,
+  email: string,
+  password: string,
+  confirmPassword: string,
   otp: string
 ): Promise<AuthResult> {
-  await delay(1200);
-
-  if (otp === "0000" || otp.length !== 4) {
+  try {
+    const data = await apiClient.verifySignupOtp(
+      fullName,
+      email,
+      password,
+      confirmPassword,
+      otp
+    );
+    return {
+      success: true,
+      user: mapBackendUser(data),
+    };
+  } catch (err: any) {
     return {
       success: false,
-      error: "Invalid OTP code. Please enter a valid 4-digit code.",
+      error: err.message || "Invalid OTP code. Please try again.",
     };
   }
-
-  return {
-    success: true,
-    user: {
-      id: "mock-user-" + Date.now(),
-      name,
-      email,
-      avatar: name.charAt(0).toUpperCase(),
-    },
-  };
 }
-
-
-// TODO: replace with real API call to POST /api/auth/signup
-export async function signupUser(
-  name: string,
-  email: string,
-  _password: string
-): Promise<AuthResult> {
-  await delay(1200);
-
-  if (email.toLowerCase() === "exists@example.com") {
-    return {
-      success: false,
-      error: "An account with this email already exists.",
-    };
-  }
-
-  return {
-    success: true,
-    user: {
-      id: "mock-user-" + Date.now(),
-      name,
-      email,
-      avatar: name.charAt(0).toUpperCase(),
-    },
-  };
-}
-

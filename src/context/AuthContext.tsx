@@ -1,9 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import {
   loginUser as apiLogin,
-  signupUser as apiSignup,
   loginWithGoogle as apiGoogleLogin,
   sendOtp as apiSendOtp,
   verifyOtp as apiVerifyOtp,
@@ -14,10 +13,13 @@ import {
 // Types
 // ---------------------------------------------------------------------------
 export interface User {
-  id: string;
+  id: string | number;
+  uuid?: string;
   name: string;
   email: string;
+  username?: string;
   avatar: string;
+  token?: string;
 }
 
 interface AuthContextValue {
@@ -26,10 +28,20 @@ interface AuthContextValue {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
-  signup: (name: string, email: string, password: string) => Promise<boolean>;
   googleLogin: () => Promise<boolean>;
-  sendOtp: (email: string) => Promise<{ success: boolean; error?: string }>;
-  verifyOtp: (name: string, email: string, password: string, otp: string) => Promise<boolean>;
+  sendOtp: (
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  verifyOtp: (
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    otp: string
+  ) => Promise<boolean>;
   logout: () => void;
   clearError: () => void;
 }
@@ -47,41 +59,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Restore user state from localStorage on initial load
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("easyfile_user");
+      const storedToken = localStorage.getItem("easyfile_token");
+      if (storedUser && storedToken) {
+        setUser(JSON.parse(storedUser));
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
+  }, []);
+
+  const saveAuthSession = (userData: User) => {
+    setUser(userData);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("easyfile_user", JSON.stringify(userData));
+        if (userData.token) {
+          localStorage.setItem("easyfile_token", userData.token);
+        }
+      } catch {
+        // Ignore localStorage error
+      }
+    }
+  };
+
+  const clearAuthSession = () => {
+    setUser(null);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem("easyfile_user");
+        localStorage.removeItem("easyfile_token");
+      } catch {
+        // Ignore localStorage error
+      }
+    }
+  };
+
   const login = useCallback(async (email: string, password: string): Promise<boolean> => {
     setIsLoading(true);
     setError(null);
     try {
       const result: AuthResult = await apiLogin(email, password);
       if (result.success && result.user) {
-        setUser(result.user);
+        saveAuthSession(result.user);
         setIsLoading(false);
         return true;
       }
       setError(result.error || "Login failed");
       setIsLoading(false);
       return false;
-    } catch {
-      setError("Something went wrong. Please try again.");
-      setIsLoading(false);
-      return false;
-    }
-  }, []);
-
-  const signup = useCallback(async (name: string, email: string, password: string): Promise<boolean> => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result: AuthResult = await apiSignup(name, email, password);
-      if (result.success && result.user) {
-        setUser(result.user);
-        setIsLoading(false);
-        return true;
-      }
-      setError(result.error || "Signup failed");
-      setIsLoading(false);
-      return false;
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong. Please try again.");
       setIsLoading(false);
       return false;
     }
@@ -93,60 +124,86 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const result: AuthResult = await apiGoogleLogin();
       if (result.success && result.user) {
-        setUser(result.user);
+        saveAuthSession(result.user);
         setIsLoading(false);
         return true;
       }
-      setError(result.error || "Google sign-in failed.");
+      if (result.error) {
+        setError(result.error);
+      }
       setIsLoading(false);
       return false;
-    } catch {
-      setError("Something went wrong with Google sign-in.");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong with Google sign-in.");
       setIsLoading(false);
       return false;
     }
   }, []);
 
-  const sendOtp = useCallback(async (email: string): Promise<{ success: boolean; error?: string }> => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await apiSendOtp(email);
-      setIsLoading(false);
-      if (result.success) {
-        return { success: true };
-      }
-      setError(result.error || "Failed to send OTP code.");
-      return { success: false, error: result.error };
-    } catch {
-      setIsLoading(false);
-      setError("Something went wrong. Could not send OTP code.");
-      return { success: false, error: "Network error" };
-    }
-  }, []);
-
-  const verifyOtp = useCallback(async (name: string, email: string, password: string, otp: string): Promise<boolean> => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result: AuthResult = await apiVerifyOtp(name, email, password, otp);
-      if (result.success && result.user) {
-        setUser(result.user);
+  const sendOtp = useCallback(
+    async (
+      fullName: string,
+      email: string,
+      password: string,
+      confirmPassword: string
+    ): Promise<{ success: boolean; error?: string }> => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const result = await apiSendOtp(fullName, email, password, confirmPassword);
         setIsLoading(false);
-        return true;
+        if (result.success) {
+          return { success: true };
+        }
+        setError(result.error || "Failed to send OTP code.");
+        return { success: false, error: result.error };
+      } catch (err: any) {
+        setIsLoading(false);
+        const errMsg = err.message || "Could not send OTP code.";
+        setError(errMsg);
+        return { success: false, error: errMsg };
       }
-      setError(result.error || "Invalid OTP verification code.");
-      setIsLoading(false);
-      return false;
-    } catch {
-      setError("Something went wrong verifying OTP.");
-      setIsLoading(false);
-      return false;
-    }
-  }, []);
+    },
+    []
+  );
+
+  const verifyOtp = useCallback(
+    async (
+      fullName: string,
+      email: string,
+      password: string,
+      confirmPassword: string,
+      otp: string
+    ): Promise<boolean> => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const result: AuthResult = await apiVerifyOtp(
+          fullName,
+          email,
+          password,
+          confirmPassword,
+          otp
+        );
+        if (result.success && result.user) {
+          saveAuthSession(result.user);
+          setIsLoading(false);
+          return true;
+        }
+        setError(result.error || "Invalid OTP verification code.");
+        setIsLoading(false);
+        return false;
+      } catch (err: any) {
+        setError(err.message || "Something went wrong verifying OTP.");
+        setIsLoading(false);
+        return false;
+      }
+    },
+    []
+  );
 
   const logout = useCallback(() => {
-    setUser(null);
+    clearAuthSession();
     setError(null);
   }, []);
 
@@ -162,7 +219,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         error,
         login,
-        signup,
         googleLogin,
         sendOtp,
         verifyOtp,
@@ -185,4 +241,3 @@ export function useAuth(): AuthContextValue {
   }
   return context;
 }
-
