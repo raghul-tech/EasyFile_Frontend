@@ -6,8 +6,10 @@ import {
   loginWithGoogle as apiGoogleLogin,
   sendOtp as apiSendOtp,
   verifyOtp as apiVerifyOtp,
+  fetchBaseInfo as apiFetchBaseInfo,
   type AuthResult,
 } from "@/src/services/mockApi";
+
 
 // ---------------------------------------------------------------------------
 // Types
@@ -59,17 +61,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Restore user state from localStorage on initial load
+  // Validate stored token against /access/base-info on every app load.
+  // If the token is expired or invalid the stale session is cleared.
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("easyfile_user");
-      const storedToken = localStorage.getItem("easyfile_token");
-      if (storedUser && storedToken) {
-        setUser(JSON.parse(storedUser));
+    const storedToken = localStorage.getItem("easyfile_token");
+    if (!storedToken) return;
+
+    setIsLoading(true);
+    apiFetchBaseInfo().then((result) => {
+      if (result.success && result.user) {
+        setUser(result.user);
+        // Keep localStorage in sync with fresh server data
+        localStorage.setItem("easyfile_user", JSON.stringify(result.user));
+      } else {
+        // Token invalid/expired — clear stale session
+        clearAuthSession();
       }
-    } catch {
-      // Ignore localStorage errors
-    }
+      setIsLoading(false);
+    });
   }, []);
 
   const saveAuthSession = (userData: User) => {

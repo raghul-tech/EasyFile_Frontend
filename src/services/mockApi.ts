@@ -325,3 +325,39 @@ export async function verifyOtp(
     };
   }
 }
+
+/**
+ * POST /access/google/exchange
+ * Call this on the /auth/callback page with the `google_id` query param.
+ * The backend redirects to: http://localhost:3000/auth/callback?google_id=<id>
+ */
+export async function googleExchangeUser(
+  googleId: string
+): Promise<AuthResult> {
+  try {
+    const data = await apiClient.googleExchange(googleId);
+    return { success: true, user: mapBackendUser(data) };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Google exchange failed. Please try again.",
+    };
+  }
+}
+
+/**
+ * GET /access/base-info
+ * Validate the stored token and return current user data.
+ * Used by AuthContext on mount to confirm the session is still valid.
+ */
+export async function fetchBaseInfo(): Promise<AuthResult> {
+  try {
+    const data = await apiClient.fetchBaseInfo();
+    return { success: true, user: mapBackendUser(data) };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Session expired. Please log in again.",
+    };
+  }
+}
