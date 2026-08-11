@@ -1,0 +1,68 @@
+// =============================================================================
+// EasyFile — API Endpoint Definitions (Single Source of Truth)
+// =============================================================================
+// All backend route paths live here. Import from this file whenever you need
+// to reference an endpoint — never hard-code paths elsewhere.
+
+const API = {
+  // ---------------------------------------------------------------------------
+  // Auth — Access
+  // ---------------------------------------------------------------------------
+  auth: {
+    /** POST — email/password login */
+    login: "/access/login",
+
+    /** GET  — returns {url} to redirect the user to Google OAuth */
+    googleLoginUrl: "/access/google/login",
+
+    /**
+     * POST — exchange google_id for a session token.
+     *
+     * The backend redirects the browser to:
+     *   http://localhost:3000/auth/callback?google_id=<id>   (development)
+     *   https://yourdomain.com/auth/callback?google_id=<id>  (production)
+     *
+     * Register EXACTLY this URI in Google Cloud Console → Authorized redirect URIs.
+     * The page at /auth/callback reads ?google_id and calls this endpoint.
+     */
+    googleExchange: "/access/google/exchange",
+
+    /**
+     * GET — validate an existing token and return the current user's info.
+     * Requires: Authorization: Token <token>
+     * Response shape: { data: BackendUserData, status: "success", action_code: string }
+     */
+    baseInfo: "/access/base-info",
+
+    /** POST — send OTP to begin registration */
+    signupOtpSend: "/access/signup/otp/send",
+
+    /** POST — verify OTP to complete registration */
+    signupOtpVerify: "/access/signup/otp/verify",
+  },
+
+  // ---------------------------------------------------------------------------
+  // Tools — File Processing
+  // ---------------------------------------------------------------------------
+  tools: {
+    /** POST multipart/form-data — compress a PDF */
+    compressPdf: "/api/tools/compress-pdf",
+
+    /** POST multipart/form-data — convert Excel/CSV to PDF */
+    excelToPdf: "/api/tools/excel-to-pdf",
+
+    /** POST multipart/form-data — resize an image */
+    resizeImage: "/api/tools/resize-image",
+
+    /** POST multipart/form-data — convert JPG → PNG */
+    jpgToPng: "/api/tools/jpg-to-png",
+
+    /** POST multipart/form-data — convert PNG → JPG */
+    pngToJpg: "/api/tools/png-to-jpg",
+
+    /** POST multipart/form-data — convert JPG → WebP */
+    jpgToWebp: "/api/tools/jpg-to-webp",
+  },
+} as const;
+
+export default API;

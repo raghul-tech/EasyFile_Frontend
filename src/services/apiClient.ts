@@ -1,0 +1,228 @@
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import API from "./api";
+
+// ---------------------------------------------------------------------------
+// Unified API Response Schema
+// ---------------------------------------------------------------------------
+export interface BaseApiResponse<T = any> {
+  status: "success" | "error" | string;
+  data: T;
+  action_code?: string;
+}
+
+// User data payload returned on successful login/signup verification
+export interface BackendUserData {
+  id: number;
+  uuid: string;
+  token: string;
+  email: string;
+  full_name: string;
+  username: string;
+  user_role?: string;
+}
+
+export interface GoogleLoginResponse {
+  url: string;
+}
+
+// ---------------------------------------------------------------------------
+// Reusable API Client Class
+// ---------------------------------------------------------------------------
+export class ApiClient {
+  private client: AxiosInstance;
+
+  constructor() {
+    const baseURL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+    this.client = axios.create({
+      baseURL,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    // Attach stored bearer token to every request if present
+    this.client.interceptors.request.use((config) => {
+      if (typeof window !== "undefined") {
+        const token = localStorage.getItem("easyfile_token");
+        if (token) {
+          config.headers.Authorization = `Token ${token}`;
+        }
+      }
+      return config;
+    });
+  }
+
+  /**
+   * Reusable response handler.
+   * Extracts `data` on "success" or throws an Error with the backend message.
+   */
+  private async handleResponse<T>(
+    requestPromise: Promise<AxiosResponse<BaseApiResponse<T>>>
+  ): Promise<T> {
+    try {
+      const response = await requestPromise;
+      const resData = response.data;
+
+      if (resData && resData.status === "success") {
+        return resData.data;
+      }
+
+      const errorMessage =
+        typeof resData?.data === "string"
+          ? resData.data
+          : (resData as any)?.message || "Request failed. Please try again.";
+      throw new Error(errorMessage);
+    } catch (error: any) {
+      if (axios.isAxiosError(error)) {
+        const backendError = error.response?.data as BaseApiResponse<any>;
+        if (backendError) {
+          const message =
+            typeof backendError.data === "string"
+              ? backendError.data
+              : (backendError as any)?.message ||
+              (backendError as any)?.detail ||
+              "An error occurred.";
+          throw new Error(message);
+        }
+        throw new Error(
+          error.message ||
+          "Unable to connect to the server. Please check your connection."
+        );
+      }
+      throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auth endpoints
+  // ---------------------------------------------------------------------------
+
+  /** POST /access/login */
+  public async login(
+    email: string,
+    password: string
+  ): Promise<BackendUserData> {
+    return this.handleResponse<BackendUserData>(
+      this.client.post(API.auth.login, { email, password })
+    );
+  }
+
+  /** GET /access/google/login — returns {url} for OAuth redirect */
+  public async getGoogleLoginUrl(): Promise<GoogleLoginResponse> {
+    return this.handleResponse<GoogleLoginResponse>(
+      this.client.get(API.auth.googleLoginUrl)
+    );
+  }
+
+  /**
+   * POST /access/google/exchange
+   * Send the google_id received in the callback query-string to get a session.
+   * Redirect URI registered in Google: http://localhost:3000/auth/callback
+   */
+  public async googleExchange(googleId: string): Promise<BackendUserData> {
+    return this.handleResponse<BackendUserData>(
+      this.client.post(API.auth.googleExchange, { google_id: googleId })
+    );
+  }
+
+  /**
+   * GET /access/base-info
+   * Validates the stored bearer token and returns the current user's data.
+   * Use this to check if the user is still authenticated on app load.
+   */
+  public async fetchBaseInfo(): Promise<BackendUserData> {
+    return this.handleResponse<BackendUserData>(
+      this.client.get(API.auth.baseInfo)
+    );
+  }
+
+  /** POST /access/signup/otp/send */
+  public async sendSignupOtp(
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string
+  ): Promise<string> {
+    return this.handleResponse<string>(
+      this.client.post(API.auth.signupOtpSend, {
+        full_name: fullName,
+        email,
+        password,
+        confirm_password: confirmPassword,
+      })
+    );
+  }
+
+  /** POST /access/signup/otp/verify */
+  public async verifySignupOtp(
+    fullName: string,
+    email: string,
+    password: string,
+    confirmPassword: string,
+    otp: string | number
+  ): Promise<BackendUserData> {
+    const numericOtp = typeof otp === "string" ? parseInt(otp, 10) : otp;
+    return this.handleResponse<BackendUserData>(
+      this.client.post(API.auth.signupOtpVerify, {
+        full_name: fullName,
+        email,
+        password,
+        confirm_password: confirmPassword,
+        otp: numericOtp,
+      })
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tool endpoints (multipart/form-data)
+  // ---------------------------------------------------------------------------
+
+  private async uploadFile(
+    endpoint: string,
+    file: File,
+    extraFields?: Record<string, string | number>
+  ): Promise<any> {
+    const form = new FormData();
+    form.append("file", file);
+    if (extraFields) {
+      Object.entries(extraFields).forEach(([k, v]) =>
+        form.append(k, String(v))
+      );
+    }
+    return this.handleResponse(
+      this.client.post(endpoint, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+    );
+  }
+
+  public compressPdf(file: File) {
+    return this.uploadFile(API.tools.compressPdf, file);
+  }
+
+  public excelToPdf(file: File) {
+    return this.uploadFile(API.tools.excelToPdf, file);
+  }
+
+  public resizeImage(file: File, width?: number, height?: number) {
+    return this.uploadFile(API.tools.resizeImage, file, {
+      ...(width && { width }),
+      ...(height && { height }),
+    });
+  }
+
+  public jpgToPng(file: File) {
+    return this.uploadFile(API.tools.jpgToPng, file);
+  }
+
+  public pngToJpg(file: File) {
+    return this.uploadFile(API.tools.pngToJpg, file);
+  }
+
+  public jpgToWebp(file: File) {
+    return this.uploadFile(API.tools.jpgToWebp, file);
+  }
+}
+
+export const apiClient = new ApiClient();
