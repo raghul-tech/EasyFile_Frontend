@@ -8,6 +8,17 @@ import {
   type ProcessedFileResult,
 } from "@/src/services/mockApi";
 
+// Stub processFn for tools that manage their own full-page logic
+const notImplemented = async (): Promise<ProcessedFileResult> => ({
+  success: false,
+  fileName: "",
+  originalSize: "",
+  processedSize: "",
+  downloadUrl: "",
+  message: "Use the dedicated tool page.",
+});
+
+
 // ---------------------------------------------------------------------------
 // Tool definition type
 // ---------------------------------------------------------------------------
@@ -105,6 +116,19 @@ export const tools: ToolConfig[] = [
     acceptedTypes: ".jpg,.jpeg",
     acceptedLabel: "JPG/JPEG files (.jpg, .jpeg)",
     processFn: convertJpgToWebp,
+  },
+  {
+    slug: "convert-image",
+    name: "Image Converter",
+    shortName: "Convert",
+    description: "Convert images between JPG, PNG, WebP, BMP, TIFF and ICO",
+    longDescription:
+      "Universal image format converter. Upload any image and convert it to JPG, JPEG, PNG, WebP, BMP, TIFF, or ICO with a single click.",
+    icon: "🔄",
+    gradient: "from-violet-500 to-purple-600",
+    acceptedTypes: "image/*",
+    acceptedLabel: "Any image (JPG, PNG, WebP, BMP, TIFF, ICO …)",
+    processFn: notImplemented,
   },
 ];
 
