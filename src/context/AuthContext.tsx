@@ -7,6 +7,7 @@ import {
   sendOtp as apiSendOtp,
   verifyOtp as apiVerifyOtp,
   fetchBaseInfo as apiFetchBaseInfo,
+  logoutUser as apiLogoutUser,
   type AuthResult,
 } from "@/src/services/mockApi";
 
@@ -234,9 +235,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const logout = useCallback(() => {
-    clearAuthSession();
-    setError(null);
+  const logout = useCallback(async () => {
+    try {
+      await apiLogoutUser();
+    } catch {
+      // Proceed to clear session locally even if server returns error
+    } finally {
+      clearAuthSession();
+      setError(null);
+    }
   }, []);
 
   const clearError = useCallback(() => {

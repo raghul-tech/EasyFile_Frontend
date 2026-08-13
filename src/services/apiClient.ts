@@ -174,6 +174,11 @@ export class ApiClient {
     );
   }
 
+  /** POST /access/logout */
+  public async logout(): Promise<any> {
+    return this.handleResponse(this.client.post(API.auth.logout));
+  }
+
   // ---------------------------------------------------------------------------
   // Tool endpoints (multipart/form-data)
   // ---------------------------------------------------------------------------

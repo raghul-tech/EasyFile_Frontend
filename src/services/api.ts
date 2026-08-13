@@ -39,6 +39,9 @@ const API = {
 
     /** POST — verify OTP to complete registration */
     signupOtpVerify: "/access/signup/otp/verify",
+
+    /** POST — logout user session */
+    logout: "/access/logout",
   },
 
   // ---------------------------------------------------------------------------

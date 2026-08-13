@@ -373,3 +373,15 @@ export async function fetchBaseInfo(): Promise<AuthResult> {
     };
   }
 }
+
+/**
+ * POST /access/logout
+ * Send logout request to backend to invalidate token.
+ */
+export async function logoutUser(): Promise<void> {
+  try {
+    await apiClient.logout();
+  } catch {
+    // Proceed to clear client session even if server request fails
+  }
+}
