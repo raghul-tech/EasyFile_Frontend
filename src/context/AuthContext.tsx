@@ -58,29 +58,26 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 // Provider
 // ---------------------------------------------------------------------------
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Initialize state synchronously from localStorage if present to prevent layout shift
-  const [user, setUser] = useState<User | null>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const storedUser = localStorage.getItem("easyfile_user");
-        const storedToken = localStorage.getItem("easyfile_token");
-        if (storedUser && storedToken) {
-          return JSON.parse(storedUser);
-        }
-      } catch {
-        // Fall back to null
-      }
-    }
-    return null;
-  });
-
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Validate stored token against /access/base-info on app load.
+  // Read stored user session and validate token inside useEffect (post-hydration)
   useEffect(() => {
     if (typeof window === "undefined") return;
+
     const storedToken = localStorage.getItem("easyfile_token");
+    const storedUserStr = localStorage.getItem("easyfile_user");
+
+    // Populate local session state first to make UI interactive instantly
+    if (storedToken && storedUserStr) {
+      try {
+        setUser(JSON.parse(storedUserStr));
+      } catch {
+        // Stale JSON fallback
+      }
+    }
+
     if (!storedToken) {
       setIsLoading(false);
       return;
