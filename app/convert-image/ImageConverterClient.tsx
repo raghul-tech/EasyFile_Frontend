@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import { apiClient } from "@/src/services/apiClient";
 import { formatBytes } from "@/src/services/mockApi";
 
@@ -40,141 +40,7 @@ function isImageFile(file: File): boolean {
   return file.type.startsWith("image/");
 }
 
-// ─── Upload Zone ──────────────────────────────────────────────────────────────
-
-interface UploadZoneProps {
-  file: File | null;
-  previewUrl: string | null;
-  onFileSelect: (f: File | null) => void;
-  disabled?: boolean;
-}
-
-function UploadZone({ file, previewUrl, onFileSelect, disabled }: UploadZoneProps) {
-  const [isDragOver, setIsDragOver] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      setIsDragOver(false);
-      if (disabled) return;
-      const f = e.dataTransfer.files[0];
-      if (f && isImageFile(f)) onFileSelect(f);
-    },
-    [disabled, onFileSelect]
-  );
-
-  // File selected state — show preview
-  if (file && previewUrl) {
-    return (
-      <div className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-violet-50/40 p-5 transition-all">
-        <div className="flex items-start gap-4">
-          {/* Thumbnail */}
-          <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="Preview"
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          {/* Info */}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-slate-800">{file.name}</p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {formatBytes(file.size)} · {file.type || "Image"}
-            </p>
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
-              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              Ready to convert
-            </span>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col gap-1.5">
-            <button
-              onClick={() => inputRef.current?.click()}
-              disabled={disabled}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-100 disabled:opacity-50"
-            >
-              Replace
-            </button>
-            <button
-              onClick={() => onFileSelect(null)}
-              disabled={disabled}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 disabled:opacity-50"
-            >
-              Remove
-            </button>
-          </div>
-        </div>
-
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f && isImageFile(f)) onFileSelect(f);
-            e.target.value = "";
-          }}
-          className="hidden"
-        />
-      </div>
-    );
-  }
-
-  // Empty / drag state
-  return (
-    <div
-      onDrop={handleDrop}
-      onDragOver={(e) => { e.preventDefault(); if (!disabled) setIsDragOver(true); }}
-      onDragLeave={() => setIsDragOver(false)}
-      onClick={() => !disabled && inputRef.current?.click()}
-      className={`
-        group relative cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center
-        transition-all duration-300 select-none
-        ${isDragOver
-          ? "border-indigo-400 bg-indigo-50/60 scale-[1.01]"
-          : "border-slate-300 bg-slate-50/50 hover:border-indigo-300 hover:bg-indigo-50/30"
-        }
-        ${disabled ? "pointer-events-none opacity-50" : ""}
-      `}
-      id="upload-zone-droparea"
-    >
-      {/* Icon */}
-      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-100 transition-transform duration-300 group-hover:scale-110">
-        <svg className="h-7 w-7 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      </div>
-
-      <p className="text-sm font-semibold text-slate-700">Drag & drop your image here</p>
-      <p className="mt-1 text-xs text-slate-400">
-        or <span className="font-medium text-indigo-500 underline underline-offset-2">click to browse</span>
-      </p>
-      <p className="mt-3 text-xs text-slate-400">
-        Accepted: JPG, PNG, WebP, BMP, TIFF, ICO and more
-      </p>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f && isImageFile(f)) onFileSelect(f);
-          e.target.value = "";
-        }}
-        className="hidden"
-      />
-    </div>
-  );
-}
+import UploadZone from "@/src/components/UploadZone";
 
 // ─── Format Selector ─────────────────────────────────────────────────────────
 
@@ -334,22 +200,10 @@ function ErrorAlert({ message, onDismiss }: ErrorAlertProps) {
 
 export default function ImageConverterClient() {
   const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [targetFormat, setTargetFormat] = useState<ImageFormat>("png");
   const [state, setState] = useState<ToolState>("idle");
   const [result, setResult] = useState<ConversionResult | null>(null);
   const [error, setError] = useState<ConversionError | null>(null);
-
-  // Build/revoke preview URL
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
   const handleFileSelect = useCallback((f: File | null) => {
     setFile(f);
@@ -414,8 +268,9 @@ export default function ImageConverterClient() {
           <>
             {/* ── Step 1: Upload ── */}
             <UploadZone
+              acceptedTypes="image/*"
+              acceptedLabel="Any image (JPG, PNG, WebP, BMP, TIFF, ICO …)"
               file={file}
-              previewUrl={previewUrl}
               onFileSelect={handleFileSelect}
               disabled={state === "converting"}
             />

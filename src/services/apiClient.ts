@@ -257,26 +257,28 @@ export class ApiClient {
     });
 
     if (!response.ok) {
-      // Try to parse JSON error
       let errorMessage = "Conversion failed. Please try again.";
       try {
         const errJson = await response.json();
-        // Shape: { "error": "msg" }  OR  { "target_ext": ["msg"] }
-        if (errJson?.error) {
+        if (errJson?.error && typeof errJson.error === "string") {
           errorMessage = errJson.error;
-        } else if (errJson?.data?.error) {
+        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
           errorMessage = errJson.data.error;
+        } else if (typeof errJson?.data === "string") {
+          errorMessage = errJson.data;
         } else {
-          // Collect all field errors
           const messages: string[] = [];
-          for (const val of Object.values(errJson)) {
-            if (Array.isArray(val)) messages.push(...val);
-            else if (typeof val === "string") messages.push(val);
+          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
+          for (const [key, val] of Object.entries(obj)) {
+            if (Array.isArray(val)) {
+              messages.push(...val.map((v) => String(v)));
+            } else if (typeof val === "string" && key !== "status") {
+              messages.push(val);
+            }
           }
-          if (messages.length) errorMessage = messages.join(" ");
+          if (messages.length > 0) errorMessage = messages.join(" ");
         }
       } catch {
-        // non-JSON body — use status text
         errorMessage = response.statusText || errorMessage;
       }
       throw new Error(errorMessage);

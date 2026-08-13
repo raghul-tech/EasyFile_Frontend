@@ -1,28 +1,34 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/context/AuthContext";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, googleLogin, isLoading, error, clearError } = useAuth();
+  const { login, googleLogin, isLoggedIn, isLoading, error, clearError } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.replace("/");
+    }
+  }, [isLoggedIn, router]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const success = await login(email, password);
     if (success) {
-      router.push("/");
+      router.replace("/");
     }
   };
 
   const handleGoogleLogin = async () => {
     const success = await googleLogin();
     if (success) {
-      router.push("/");
+      router.replace("/");
     }
   };
 

@@ -9,8 +9,16 @@ interface ResultCardProps {
 
 export default function ResultCard({ result, onReset }: ResultCardProps) {
   const handleDownload = () => {
-    // In real implementation this would trigger a real download
-    alert("Download would start here. (Mock mode — no real file to download.)");
+    if (result.downloadUrl && (result.downloadUrl.startsWith("blob:") || result.downloadUrl.startsWith("http"))) {
+      const a = document.createElement("a");
+      a.href = result.downloadUrl;
+      a.download = result.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } else {
+      alert("Download URL not available.");
+    }
   };
 
   // --- Success state ---

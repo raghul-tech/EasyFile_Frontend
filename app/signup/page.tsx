@@ -9,7 +9,13 @@ type SignupStep = "details" | "otp";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { sendOtp, verifyOtp, googleLogin, isLoading, error, clearError } = useAuth();
+  const { sendOtp, verifyOtp, googleLogin, isLoggedIn, isLoading, error, clearError } = useAuth();
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.replace("/");
+    }
+  }, [isLoggedIn, router]);
 
   // Step state
   const [step, setStep] = useState<SignupStep>("details");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { formatBytes } from "@/src/services/mockApi";
 
 interface UploadZoneProps {
@@ -19,7 +19,25 @@ export default function UploadZone({
   disabled = false,
 }: UploadZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const isImage = file
+    ? file.type.startsWith("image/") ||
+      /\.(jpe?g|png|webp|gif|bmp|tiff|ico|svg)$/i.test(file.name)
+    : false;
+
+  useEffect(() => {
+    if (!file || !isImage) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [file, isImage]);
 
   const handleDrop = useCallback(
     (e: DragEvent<HTMLDivElement>) => {
@@ -62,23 +80,43 @@ export default function UploadZone({
   // --- File selected state ---
   if (file) {
     return (
-      <div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-6" id="upload-zone-selected">
+      <div
+        className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-violet-50/40 p-5 transition-all"
+        id="upload-zone-selected"
+      >
         <div className="flex items-center gap-4">
-          {/* File icon */}
-          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-2xl">
-            📎
-          </div>
+          {/* File Thumbnail or Icon */}
+          {isImage && previewUrl ? (
+            <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewUrl}
+                alt="File Preview"
+                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+              />
+            </div>
+          ) : (
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100/90 text-3xl shadow-sm">
+              {file.name.endsWith(".pdf") ? "📄" : file.name.match(/\.(xlsx?|csv)$/i) ? "📊" : "📎"}
+            </div>
+          )}
 
           {/* File info */}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-slate-800">{file.name}</p>
             <p className="mt-0.5 text-xs text-slate-500">
-              {formatBytes(file.size)} · {file.type || "Unknown type"}
+              {formatBytes(file.size)} · {file.type || "File"}
             </p>
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              Ready to process
+            </span>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
             <button
               onClick={() => inputRef.current?.click()}
               disabled={disabled}
