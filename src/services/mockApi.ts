@@ -122,13 +122,19 @@ export async function excelToPdf(file: File): Promise<ProcessedFileResult> {
 
 export async function resizeImage(file: File): Promise<ProcessedFileResult> {
   try {
-    const data = await apiClient.resizeImage(file);
-    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    const { blob, fileName } = await apiClient.resizeImage({
+      file,
+      width: 800,
+      height: 600,
+      unit: "px",
+      maintain_aspect_ratio: true,
+    });
+    const downloadUrl = typeof window !== "undefined" ? URL.createObjectURL(blob) : "";
     return {
       success: true,
-      fileName: file.name.replace(/\.(\w+)$/, "_resized.$1"),
+      fileName,
       originalSize: formatBytes(file.size),
-      processedSize: data?.size ? formatBytes(data.size) : "Resized",
+      processedSize: formatBytes(blob.size),
       downloadUrl,
       message: "Successfully resized image",
     };
@@ -399,5 +405,27 @@ export async function fetchImageConvertMetadata(): Promise<Array<{ id: string; i
     return [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * GET /filetools/resize-img
+ * Fetch dynamic list of units supported by backend.
+ */
+export async function fetchImageResizeMetadata(): Promise<Array<{ id: string; identity: string }>> {
+  try {
+    const data = await apiClient.getImageResizeMetadata();
+    if (data && Array.isArray(data.units) && data.units.length > 0) {
+      return data.units;
+    }
+    return [
+      { id: "px", identity: "Pixels" },
+      { id: "percent", identity: "Percentage" },
+    ];
+  } catch {
+    return [
+      { id: "px", identity: "Pixels" },
+      { id: "percent", identity: "Percentage" },
+    ];
   }
 }

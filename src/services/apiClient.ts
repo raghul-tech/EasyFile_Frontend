@@ -34,6 +34,23 @@ export interface ConvertImageMetadata {
   target_ext: TargetExtensionItem[];
 }
 
+export interface ResizeUnitItem {
+  id: string;
+  identity: string;
+}
+
+export interface ResizeImageMetadata {
+  units: ResizeUnitItem[];
+}
+
+export interface ResizeImageParams {
+  file: File;
+  width: number | string;
+  height: number | string;
+  unit: string;
+  maintain_aspect_ratio: boolean;
+}
+
 // ---------------------------------------------------------------------------
 // Reusable API Client Class
 // ---------------------------------------------------------------------------
@@ -219,13 +236,6 @@ export class ApiClient {
     return this.uploadFile(API.tools.excelToPdf, file);
   }
 
-  public resizeImage(file: File, width?: number, height?: number) {
-    return this.uploadFile(API.tools.resizeImage, file, {
-      ...(width && { width }),
-      ...(height && { height }),
-    });
-  }
-
   public jpgToPng(file: File) {
     return this.uploadFile(API.tools.jpgToPng, file);
   }
@@ -315,6 +325,86 @@ export class ApiClient {
     const fileName = `${baseName}.${targetExt}`;
 
     return { blob, fileName };
+  }
+
+  /**
+   * GET /filetools/resize-img
+   * Fetches metadata containing supported units (px, percent, etc.).
+   */
+  public async getImageResizeMetadata(): Promise<ResizeImageMetadata> {
+    return this.handleResponse<ResizeImageMetadata>(
+      this.client.get(API.tools.resizeImage)
+    );
+  }
+
+  /**
+   * POST /filetools/resize-img
+   * Resizes an image based on width, height, unit, and maintain_aspect_ratio.
+   * Returns a Blob (binary response) + file name on success,
+   * or throws an Error with the backend error message on failure.
+   */
+  public async resizeImage({
+    file,
+    width,
+    height,
+    unit,
+    maintain_aspect_ratio,
+  }: ResizeImageParams): Promise<{ blob: Blob; fileName: string }> {
+    const baseURL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("width", String(width));
+    form.append("height", String(height));
+    form.append("unit", unit);
+    form.append("maintain_aspect_ratio", String(maintain_aspect_ratio));
+
+    // Get token if logged in
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("easyfile_token")
+        : null;
+
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Token ${token}`;
+
+    const response = await fetch(`${baseURL}${API.tools.resizeImage}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+
+    if (!response.ok) {
+      let errorMessage = "Image resizing failed. Please try again.";
+      try {
+        const errJson = await response.json();
+        if (errJson?.error && typeof errJson.error === "string") {
+          errorMessage = errJson.error;
+        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
+          errorMessage = errJson.data.error;
+        } else if (typeof errJson?.data === "string") {
+          errorMessage = errJson.data;
+        } else {
+          const messages: string[] = [];
+          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
+          for (const [key, val] of Object.entries(obj)) {
+            if (Array.isArray(val)) {
+              messages.push(...val.map((v) => String(v)));
+            } else if (typeof val === "string" && key !== "status") {
+              messages.push(val);
+            }
+          }
+          if (messages.length > 0) errorMessage = messages.join(" ");
+        }
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+    return { blob, fileName: file.name };
   }
 }
 

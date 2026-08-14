@@ -4,6 +4,8 @@ import {
   resizeImage,
   convertJpgToWebp,
   convertPngToIco,
+  convertJpgToPng,
+  convertPngToJpg,
   type ProcessedFileResult,
 } from "@/src/services/mockApi";
 
@@ -74,7 +76,33 @@ export const tools: ToolConfig[] = [
     gradient: "from-blue-500 to-cyan-500",
     acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp",
     acceptedLabel: "Image files (JPG, PNG, WebP, GIF, BMP)",
-    processFn: resizeImage,
+    processFn: notImplemented,
+  },
+  {
+    slug: "jpg-to-png",
+    name: "JPG to PNG",
+    shortName: "Convert",
+    description: "Convert JPG images to transparent PNG format",
+    longDescription:
+      "Convert your JPG images to PNG format instantly. Ideal for web graphics, logos, and images requiring transparency support.",
+    icon: "🖼️",
+    gradient: "from-sky-500 to-blue-500",
+    acceptedTypes: ".jpg,.jpeg",
+    acceptedLabel: "JPG/JPEG files (.jpg, .jpeg)",
+    processFn: convertJpgToPng,
+  },
+  {
+    slug: "png-to-jpg",
+    name: "PNG to JPG",
+    shortName: "Convert",
+    description: "Convert PNG images to compact JPG format",
+    longDescription:
+      "Convert PNG images to standard JPG format. Reduce file size while keeping high visual quality.",
+    icon: "🖼️",
+    gradient: "from-orange-500 to-amber-500",
+    acceptedTypes: ".png",
+    acceptedLabel: "PNG files (.png)",
+    processFn: convertPngToJpg,
   },
   {
     slug: "png-to-ico",

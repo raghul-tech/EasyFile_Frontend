@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { googleExchangeUser } from "@/src/services/mockApi";
 
@@ -16,7 +16,7 @@ import { googleExchangeUser } from "@/src/services/mockApi";
  * 3. Saves user + token to localStorage (AuthContext restores on next render)
  * 4. Redirects to the home page
  */
-export default function AuthCallbackPage() {
+function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const called = useRef(false);
@@ -81,3 +81,27 @@ export default function AuthCallbackPage() {
     </div>
   );
 }
+
+export default function AuthCallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "100vh",
+            fontFamily: "sans-serif",
+            color: "#666",
+          }}
+        >
+          <span>Loading…</span>
+        </div>
+      }
+    >
+      <AuthCallbackContent />
+    </Suspense>
+  );
+}
+

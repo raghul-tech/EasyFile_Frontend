@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { googleExchangeUser } from "@/src/services/mockApi";
 import { useAuth } from "@/src/context/AuthContext";
 
-export default function GoogleCallbackPage() {
+function GoogleCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setAuthUser } = useAuth();
@@ -50,3 +50,28 @@ export default function GoogleCallbackPage() {
     </div>
   );
 }
+
+export default function GoogleCallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "100vh",
+            fontFamily: "sans-serif",
+            fontSize: "1rem",
+            color: "#666",
+          }}
+        >
+          Completing Google sign-in…
+        </div>
+      }
+    >
+      <GoogleCallbackContent />
+    </Suspense>
+  );
+}
+
