@@ -52,7 +52,7 @@ export default function Home() {
           {/* Stats */}
           <div className="mt-14 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
             <div className="text-center">
-              <div className="text-2xl font-bold text-slate-900">6</div>
+              <div className="text-2xl font-bold text-slate-900">7</div>
               <div className="mt-0.5 text-sm text-slate-400">Free Tools</div>
             </div>
             <div className="h-8 w-px bg-slate-200" />

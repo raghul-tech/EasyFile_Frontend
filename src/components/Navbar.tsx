@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/src/context/AuthContext";
 import { tools } from "@/src/config/toolsConfig";
 
@@ -10,6 +10,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const { user, isLoggedIn, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-white/90 backdrop-blur-xl">
@@ -51,7 +56,7 @@ export default function Navbar() {
 
         {/* Auth buttons (desktop) */}
         <div className="hidden sm:flex items-center gap-3 flex-shrink-0 ml-4">
-          {isLoggedIn && user ? (
+          {mounted && isLoggedIn && user ? (
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 rounded-full bg-slate-100 py-1 pl-1 pr-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">
@@ -67,7 +72,7 @@ export default function Navbar() {
                 Logout
               </button>
             </div>
-          ) : (
+          ) : mounted ? (
             <>
               <Link
                 href="/login"
@@ -84,6 +89,8 @@ export default function Navbar() {
                 Sign Up
               </Link>
             </>
+          ) : (
+            <div className="h-8 w-24" />
           )}
         </div>
 
@@ -158,7 +165,7 @@ export default function Navbar() {
             </div>
           </div>
           <div className="border-t border-slate-100 pt-3">
-            {isLoggedIn && user ? (
+            {mounted && isLoggedIn && user ? (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 px-3 py-2">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white">
@@ -173,7 +180,7 @@ export default function Navbar() {
                   Logout
                 </button>
               </div>
-            ) : (
+            ) : mounted ? (
               <div className="flex flex-col gap-2">
                 <Link
                   href="/login"
@@ -190,7 +197,7 @@ export default function Navbar() {
                   Sign Up
                 </Link>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}

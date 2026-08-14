@@ -69,159 +69,171 @@ function mapBackendUser(data: BackendUserData) {
 }
 
 // =============================================================================
-// TOOL API FUNCTIONS
+// TOOL API FUNCTIONS (Integrated with Backend)
 // =============================================================================
 
-// TODO: replace with real API call to POST /api/tools/compress-pdf
 export async function compressPdf(file: File): Promise<ProcessedFileResult> {
-  await delay(1800);
-
-  if (shouldFail(file.name)) {
+  try {
+    const data = await apiClient.compressPdf(file);
+    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    return {
+      success: true,
+      fileName: file.name.replace(".pdf", "_compressed.pdf"),
+      originalSize: formatBytes(file.size),
+      processedSize: data?.size ? formatBytes(data.size) : "Compressed",
+      downloadUrl,
+      message: "Successfully compressed PDF",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to compress PDF. The file may be corrupted or password-protected.",
+      message: err.message || "Failed to compress PDF.",
     };
   }
-
-  const compressedSize = Math.round(file.size * 0.45);
-  return {
-    success: true,
-    fileName: file.name.replace(".pdf", "_compressed.pdf"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(compressedSize),
-    downloadUrl: "#mock-download",
-    message: `Compressed by ${Math.round((1 - compressedSize / file.size) * 100)}%`,
-  };
 }
 
-// TODO: replace with real API call to POST /api/tools/excel-to-pdf
 export async function excelToPdf(file: File): Promise<ProcessedFileResult> {
-  await delay(2000);
-
-  if (shouldFail(file.name)) {
+  try {
+    const data = await apiClient.excelToPdf(file);
+    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    return {
+      success: true,
+      fileName: file.name.replace(/\.(xlsx?|csv)$/i, ".pdf"),
+      originalSize: formatBytes(file.size),
+      processedSize: data?.size ? formatBytes(data.size) : "Converted",
+      downloadUrl,
+      message: "Successfully converted Excel to PDF",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to convert Excel file. Unsupported format or corrupted file.",
+      message: err.message || "Failed to convert Excel file.",
     };
   }
-
-  return {
-    success: true,
-    fileName: file.name.replace(/\.(xlsx?|csv)$/i, ".pdf"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(Math.round(file.size * 1.2)),
-    downloadUrl: "#mock-download",
-    message: "Successfully converted to PDF",
-  };
 }
 
-// TODO: replace with real API call to POST /api/tools/resize-image
 export async function resizeImage(file: File): Promise<ProcessedFileResult> {
-  await delay(1500);
-
-  if (shouldFail(file.name)) {
+  try {
+    const data = await apiClient.resizeImage(file);
+    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    return {
+      success: true,
+      fileName: file.name.replace(/\.(\w+)$/, "_resized.$1"),
+      originalSize: formatBytes(file.size),
+      processedSize: data?.size ? formatBytes(data.size) : "Resized",
+      downloadUrl,
+      message: "Successfully resized image",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to resize image. The file format is not supported.",
+      message: err.message || "Failed to resize image.",
     };
   }
-
-  const resizedSize = Math.round(file.size * 0.6);
-  return {
-    success: true,
-    fileName: file.name.replace(/\.(\w+)$/, "_resized.$1"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(resizedSize),
-    downloadUrl: "#mock-download",
-    message: "Resized to 1280×720",
-  };
 }
 
-// TODO: replace with real API call to POST /api/tools/convert-image
 export async function convertJpgToPng(file: File): Promise<ProcessedFileResult> {
-  await delay(1500);
-
-  if (shouldFail(file.name)) {
+  try {
+    const { blob, fileName } = await apiClient.convertImage(file, "png");
+    return {
+      success: true,
+      fileName,
+      originalSize: formatBytes(file.size),
+      processedSize: formatBytes(blob.size),
+      downloadUrl: URL.createObjectURL(blob),
+      message: "Successfully converted to PNG",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to convert image. The file may be corrupted.",
+      message: err.message || "Failed to convert image.",
     };
   }
-
-  return {
-    success: true,
-    fileName: file.name.replace(/\.(jpe?g)$/i, ".png"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(Math.round(file.size * 1.4)),
-    downloadUrl: "#mock-download",
-    message: "Successfully converted JPG → PNG",
-  };
 }
 
-// TODO: replace with real API call to POST /api/tools/convert-image
 export async function convertPngToJpg(file: File): Promise<ProcessedFileResult> {
-  await delay(1500);
-
-  if (shouldFail(file.name)) {
+  try {
+    const { blob, fileName } = await apiClient.convertImage(file, "jpg");
+    return {
+      success: true,
+      fileName,
+      originalSize: formatBytes(file.size),
+      processedSize: formatBytes(blob.size),
+      downloadUrl: URL.createObjectURL(blob),
+      message: "Successfully converted to JPG",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to convert image. The file may be corrupted.",
+      message: err.message || "Failed to convert image.",
     };
   }
-
-  return {
-    success: true,
-    fileName: file.name.replace(/\.png$/i, ".jpg"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(Math.round(file.size * 0.5)),
-    downloadUrl: "#mock-download",
-    message: "Successfully converted PNG → JPG",
-  };
 }
 
-// TODO: replace with real API call to POST /api/tools/convert-image
 export async function convertJpgToWebp(file: File): Promise<ProcessedFileResult> {
-  await delay(1500);
-
-  if (shouldFail(file.name)) {
+  try {
+    const { blob, fileName } = await apiClient.convertImage(file, "webp");
+    return {
+      success: true,
+      fileName,
+      originalSize: formatBytes(file.size),
+      processedSize: formatBytes(blob.size),
+      downloadUrl: URL.createObjectURL(blob),
+      message: "Successfully converted to WebP",
+    };
+  } catch (err: any) {
     return {
       success: false,
       fileName: file.name,
       originalSize: formatBytes(file.size),
       processedSize: "—",
       downloadUrl: "",
-      message: "Failed to convert image. The file may be corrupted.",
+      message: err.message || "Failed to convert image.",
     };
   }
+}
 
-  return {
-    success: true,
-    fileName: file.name.replace(/\.(jpe?g)$/i, ".webp"),
-    originalSize: formatBytes(file.size),
-    processedSize: formatBytes(Math.round(file.size * 0.35)),
-    downloadUrl: "#mock-download",
-    message: "Successfully converted JPG → WebP",
-  };
+export async function convertPngToIco(file: File): Promise<ProcessedFileResult> {
+  try {
+    const { blob, fileName } = await apiClient.convertImage(file, "ico");
+    return {
+      success: true,
+      fileName,
+      originalSize: formatBytes(file.size),
+      processedSize: formatBytes(blob.size),
+      downloadUrl: URL.createObjectURL(blob),
+      message: "Successfully converted to ICO",
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      fileName: file.name,
+      originalSize: formatBytes(file.size),
+      processedSize: "—",
+      downloadUrl: "",
+      message: err.message || "Failed to convert image.",
+    };
+  }
 }
 
 // =============================================================================
@@ -359,5 +371,33 @@ export async function fetchBaseInfo(): Promise<AuthResult> {
       success: false,
       error: err.message || "Session expired. Please log in again.",
     };
+  }
+}
+
+/**
+ * POST /access/logout
+ * Send logout request to backend to invalidate token.
+ */
+export async function logoutUser(): Promise<void> {
+  try {
+    await apiClient.logout();
+  } catch {
+    // Proceed to clear client session even if server request fails
+  }
+}
+
+/**
+ * GET /filetools/convert-img/
+ * Fetch dynamic list of target extensions supported by backend.
+ */
+export async function fetchImageConvertMetadata(): Promise<Array<{ id: string; identity: string }>> {
+  try {
+    const data = await apiClient.getImageConvertMetadata();
+    if (data && Array.isArray(data.target_ext)) {
+      return data.target_ext;
+    }
+    return [];
+  } catch {
+    return [];
   }
 }

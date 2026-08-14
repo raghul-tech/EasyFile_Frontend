@@ -7,6 +7,7 @@ import {
   sendOtp as apiSendOtp,
   verifyOtp as apiVerifyOtp,
   fetchBaseInfo as apiFetchBaseInfo,
+  logoutUser as apiLogoutUser,
   type AuthResult,
 } from "@/src/services/mockApi";
 
@@ -46,6 +47,7 @@ interface AuthContextValue {
   ) => Promise<boolean>;
   logout: () => void;
   clearError: () => void;
+  setAuthUser: (userData: User) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -61,24 +63,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Validate stored token against /access/base-info on every app load.
-  // If the token is expired or invalid the stale session is cleared.
+  // Read stored user session and validate token inside useEffect (post-hydration)
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const storedToken = localStorage.getItem("easyfile_token");
-    if (!storedToken) return;
+    const storedUserStr = localStorage.getItem("easyfile_user");
+
+    // Populate local session state first to make UI interactive instantly
+    if (storedToken && storedUserStr) {
+      try {
+        setUser(JSON.parse(storedUserStr));
+      } catch {
+        // Stale JSON fallback
+      }
+    }
+
+    if (!storedToken) {
+      setIsLoading(false);
+      return;
+    }
 
     setIsLoading(true);
-    apiFetchBaseInfo().then((result) => {
-      if (result.success && result.user) {
-        setUser(result.user);
-        // Keep localStorage in sync with fresh server data
-        localStorage.setItem("easyfile_user", JSON.stringify(result.user));
-      } else {
-        // Token invalid/expired — clear stale session
-        clearAuthSession();
-      }
-      setIsLoading(false);
-    });
+    apiFetchBaseInfo()
+      .then((result) => {
+        if (result.success && result.user) {
+          setUser(result.user);
+          localStorage.setItem("easyfile_user", JSON.stringify(result.user));
+          if (result.user.token) {
+            localStorage.setItem("easyfile_token", result.user.token);
+          }
+        } else {
+          clearAuthSession();
+        }
+      })
+      .catch(() => {
+        // On server connection error, keep local session intact
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
   const saveAuthSession = (userData: User) => {
@@ -211,13 +235,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const logout = useCallback(() => {
-    clearAuthSession();
-    setError(null);
+  const logout = useCallback(async () => {
+    try {
+      await apiLogoutUser();
+    } catch {
+      // Proceed to clear session locally even if server returns error
+    } finally {
+      clearAuthSession();
+      setError(null);
+    }
   }, []);
 
   const clearError = useCallback(() => {
     setError(null);
+  }, []);
+
+  const setAuthUser = useCallback((userData: User) => {
+    saveAuthSession(userData);
   }, []);
 
   return (
@@ -233,6 +267,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verifyOtp,
         logout,
         clearError,
+        setAuthUser,
       }}
     >
       {children}

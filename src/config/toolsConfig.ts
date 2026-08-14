@@ -2,11 +2,20 @@ import {
   compressPdf,
   excelToPdf,
   resizeImage,
-  convertJpgToPng,
-  convertPngToJpg,
   convertJpgToWebp,
+  convertPngToIco,
   type ProcessedFileResult,
 } from "@/src/services/mockApi";
+
+// Stub processFn for tools that manage their own full-page logic
+const notImplemented = async (): Promise<ProcessedFileResult> => ({
+  success: false,
+  fileName: "",
+  originalSize: "",
+  processedSize: "",
+  downloadUrl: "",
+  message: "Use the dedicated tool page.",
+});
 
 // ---------------------------------------------------------------------------
 // Tool definition type
@@ -68,30 +77,17 @@ export const tools: ToolConfig[] = [
     processFn: resizeImage,
   },
   {
-    slug: "jpg-to-png",
-    name: "JPG to PNG",
+    slug: "png-to-ico",
+    name: "PNG to ICO",
     shortName: "Convert",
-    description: "Convert JPG images to PNG with transparency support",
+    description: "Convert PNG images to ICO favicon format",
     longDescription:
-      "Convert your JPG/JPEG images to PNG format. PNG supports transparency and lossless compression — ideal for logos and graphics.",
-    icon: "🔄",
-    gradient: "from-violet-500 to-purple-500",
-    acceptedTypes: ".jpg,.jpeg",
-    acceptedLabel: "JPG/JPEG files (.jpg, .jpeg)",
-    processFn: convertJpgToPng,
-  },
-  {
-    slug: "png-to-jpg",
-    name: "PNG to JPG",
-    shortName: "Convert",
-    description: "Convert PNG images to smaller JPG files",
-    longDescription:
-      "Convert your PNG images to JPG format for significantly smaller file sizes. Perfect for photos and web images where transparency isn't needed.",
-    icon: "🔁",
-    gradient: "from-amber-500 to-yellow-500",
+      "Convert your PNG images to ICO format for website favicons and app icons instantly.",
+    icon: "🎯",
+    gradient: "from-indigo-500 to-blue-500",
     acceptedTypes: ".png",
     acceptedLabel: "PNG files (.png)",
-    processFn: convertPngToJpg,
+    processFn: convertPngToIco,
   },
   {
     slug: "jpg-to-webp",
@@ -105,6 +101,19 @@ export const tools: ToolConfig[] = [
     acceptedTypes: ".jpg,.jpeg",
     acceptedLabel: "JPG/JPEG files (.jpg, .jpeg)",
     processFn: convertJpgToWebp,
+  },
+  {
+    slug: "convert-image",
+    name: "Image Converter",
+    shortName: "Convert",
+    description: "Convert images between JPG, PNG, WebP, BMP, TIFF and ICO",
+    longDescription:
+      "Universal image format converter. Upload any image and convert it to JPG, JPEG, PNG, WebP, BMP, TIFF, or ICO with a single click.",
+    icon: "🔄",
+    gradient: "from-violet-500 to-purple-600",
+    acceptedTypes: "image/*",
+    acceptedLabel: "Any image (JPG, PNG, WebP, BMP, TIFF, ICO …)",
+    processFn: notImplemented,
   },
 ];
 

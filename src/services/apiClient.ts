@@ -25,6 +25,15 @@ export interface GoogleLoginResponse {
   url: string;
 }
 
+export interface TargetExtensionItem {
+  id: string;
+  identity: string;
+}
+
+export interface ConvertImageMetadata {
+  target_ext: TargetExtensionItem[];
+}
+
 // ---------------------------------------------------------------------------
 // Reusable API Client Class
 // ---------------------------------------------------------------------------
@@ -174,6 +183,11 @@ export class ApiClient {
     );
   }
 
+  /** POST /access/logout */
+  public async logout(): Promise<any> {
+    return this.handleResponse(this.client.post(API.auth.logout));
+  }
+
   // ---------------------------------------------------------------------------
   // Tool endpoints (multipart/form-data)
   // ---------------------------------------------------------------------------
@@ -222,6 +236,85 @@ export class ApiClient {
 
   public jpgToWebp(file: File) {
     return this.uploadFile(API.tools.jpgToWebp, file);
+  }
+
+  /**
+   * GET /filetools/convert-img/
+   * Fetches metadata containing target image formats supported by backend.
+   */
+  public async getImageConvertMetadata(): Promise<ConvertImageMetadata> {
+    return this.handleResponse<ConvertImageMetadata>(
+      this.client.get(API.tools.convertImage)
+    );
+  }
+
+  /**
+   * POST /filetools/convert-img/
+   * Converts an image to the given target format.
+   * Returns a Blob (binary response) + suggested file name on success,
+   * or throws an Error with the backend error message on failure.
+   */
+  public async convertImage(
+    file: File,
+    targetExt: string
+  ): Promise<{ blob: Blob; fileName: string }> {
+    const baseURL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("target_ext", targetExt);
+
+    // Get token if logged in
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("easyfile_token")
+        : null;
+
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Token ${token}`;
+
+    const response = await fetch(`${baseURL}${API.tools.convertImage}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+
+    if (!response.ok) {
+      let errorMessage = "Conversion failed. Please try again.";
+      try {
+        const errJson = await response.json();
+        if (errJson?.error && typeof errJson.error === "string") {
+          errorMessage = errJson.error;
+        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
+          errorMessage = errJson.data.error;
+        } else if (typeof errJson?.data === "string") {
+          errorMessage = errJson.data;
+        } else {
+          const messages: string[] = [];
+          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
+          for (const [key, val] of Object.entries(obj)) {
+            if (Array.isArray(val)) {
+              messages.push(...val.map((v) => String(v)));
+            } else if (typeof val === "string" && key !== "status") {
+              messages.push(val);
+            }
+          }
+          if (messages.length > 0) errorMessage = messages.join(" ");
+        }
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+
+    // Derive output filename from original name + new extension
+    const baseName = file.name.replace(/\.[^.]+$/, "");
+    const fileName = `${baseName}.${targetExt}`;
+
+    return { blob, fileName };
   }
 }
 

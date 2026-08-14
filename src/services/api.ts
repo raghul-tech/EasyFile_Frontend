@@ -39,6 +39,9 @@ const API = {
 
     /** POST — verify OTP to complete registration */
     signupOtpVerify: "/access/signup/otp/verify",
+
+    /** POST — logout user session */
+    logout: "/access/logout",
   },
 
   // ---------------------------------------------------------------------------
@@ -62,6 +65,12 @@ const API = {
 
     /** POST multipart/form-data — convert JPG → WebP */
     jpgToWebp: "/api/tools/jpg-to-webp",
+
+    /**
+     * POST multipart/form-data — universal image format converter.
+     * Fields: file (image), target_ext (jpg|jpeg|png|webp|bmp|tiff|ico)
+     */
+    convertImage: "/filetools/convert-img/",
   },
 } as const;
 

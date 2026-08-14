@@ -3,17 +3,12 @@
 import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { googleExchangeUser } from "@/src/services/mockApi";
+import { useAuth } from "@/src/context/AuthContext";
 
-/**
- * /auth/google/callback
- *
- * The backend redirects here after Google OAuth with ?google_id=<id>.
- * We exchange that ID for a session token, persist it (AuthContext restores
- * it automatically on the next render), then redirect to the home page.
- */
 export default function GoogleCallbackPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { setAuthUser } = useAuth();
   const called = useRef(false);
 
   useEffect(() => {
@@ -29,11 +24,7 @@ export default function GoogleCallbackPage() {
 
     googleExchangeUser(googleId).then((result) => {
       if (result.success && result.user) {
-        // Write to the same keys AuthContext reads on mount
-        localStorage.setItem("easyfile_user", JSON.stringify(result.user));
-        if (result.user.token) {
-          localStorage.setItem("easyfile_token", result.user.token);
-        }
+        setAuthUser(result.user);
         router.replace("/");
       } else {
         router.replace(
@@ -41,7 +32,7 @@ export default function GoogleCallbackPage() {
         );
       }
     });
-  }, [router, searchParams]);
+  }, [router, searchParams, setAuthUser]);
 
   return (
     <div
