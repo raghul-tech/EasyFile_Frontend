@@ -385,3 +385,19 @@ export async function logoutUser(): Promise<void> {
     // Proceed to clear client session even if server request fails
   }
 }
+
+/**
+ * GET /filetools/convert-img/
+ * Fetch dynamic list of target extensions supported by backend.
+ */
+export async function fetchImageConvertMetadata(): Promise<Array<{ id: string; identity: string }>> {
+  try {
+    const data = await apiClient.getImageConvertMetadata();
+    if (data && Array.isArray(data.target_ext)) {
+      return data.target_ext;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}

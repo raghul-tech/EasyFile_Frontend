@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { apiClient } from "@/src/services/apiClient";
-import { formatBytes } from "@/src/services/mockApi";
+import { formatBytes, fetchImageConvertMetadata } from "@/src/services/mockApi";
+import UploadZone from "@/src/components/UploadZone";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -20,49 +21,70 @@ interface ConversionResult {
   downloadUrl: string;
 }
 
-// ─── Supported formats ────────────────────────────────────────────────────────
-
-const IMAGE_FORMATS = [
-  { ext: "jpg",  label: "JPG",  color: "from-orange-400 to-amber-400",   ring: "ring-orange-300"  },
-  { ext: "jpeg", label: "JPEG", color: "from-yellow-400 to-orange-400",  ring: "ring-yellow-300"  },
-  { ext: "png",  label: "PNG",  color: "from-sky-400 to-blue-500",       ring: "ring-sky-300"     },
-  { ext: "webp", label: "WebP", color: "from-violet-400 to-purple-500",  ring: "ring-violet-300"  },
-  { ext: "bmp",  label: "BMP",  color: "from-teal-400 to-emerald-500",   ring: "ring-teal-300"    },
-  { ext: "tiff", label: "TIFF", color: "from-pink-400 to-rose-500",      ring: "ring-pink-300"    },
-  { ext: "ico",  label: "ICO",  color: "from-indigo-400 to-blue-500",    ring: "ring-indigo-300"  },
-] as const;
-
-type ImageFormat = (typeof IMAGE_FORMATS)[number]["ext"];
-
-// ─── Helper: image file type check ────────────────────────────────────────────
-
-function isImageFile(file: File): boolean {
-  return file.type.startsWith("image/");
+export interface FormatItem {
+  id: string;
+  label: string;
+  color: string;
+  ring: string;
 }
 
-import UploadZone from "@/src/components/UploadZone";
+// ─── Default Fallback Formats ─────────────────────────────────────────────────
+
+const DEFAULT_FORMATS: FormatItem[] = [
+  { id: "jpg",  label: "JPG",  color: "from-orange-400 to-amber-400",  ring: "ring-orange-300"  },
+  { id: "jpeg", label: "JPEG", color: "from-yellow-400 to-orange-400", ring: "ring-yellow-300"  },
+  { id: "png",  label: "PNG",  color: "from-sky-400 to-blue-500",      ring: "ring-sky-300"     },
+  { id: "webp", label: "WebP", color: "from-violet-400 to-purple-500", ring: "ring-violet-300"  },
+  { id: "bmp",  label: "BMP",  color: "from-teal-400 to-emerald-500",  ring: "ring-teal-300"    },
+  { id: "tiff", label: "TIFF", color: "from-pink-400 to-rose-500",     ring: "ring-pink-300"    },
+  { id: "ico",  label: "ICO",  color: "from-indigo-400 to-blue-500",   ring: "ring-indigo-300"  },
+];
+
+const COLOR_MAP: Record<string, { color: string; ring: string }> = {
+  jpg:  { color: "from-orange-400 to-amber-400",  ring: "ring-orange-300"  },
+  jpeg: { color: "from-yellow-400 to-orange-400", ring: "ring-yellow-300"  },
+  png:  { color: "from-sky-400 to-blue-500",      ring: "ring-sky-300"     },
+  webp: { color: "from-violet-400 to-purple-500", ring: "ring-violet-300"  },
+  bmp:  { color: "from-teal-400 to-emerald-500",  ring: "ring-teal-300"    },
+  tiff: { color: "from-pink-400 to-rose-500",     ring: "ring-pink-300"    },
+  ico:  { color: "from-indigo-400 to-blue-500",   ring: "ring-indigo-300"  },
+  gif:  { color: "from-fuchsia-400 to-pink-500",  ring: "ring-fuchsia-300" },
+  svg:  { color: "from-emerald-400 to-teal-500",  ring: "ring-emerald-300" },
+  heic: { color: "from-cyan-400 to-blue-500",     ring: "ring-cyan-300"    },
+  avif: { color: "from-amber-500 to-red-500",     ring: "ring-amber-300"   },
+};
+
+export function getFormatStyle(id: string) {
+  return (
+    COLOR_MAP[id.toLowerCase()] || {
+      color: "from-indigo-500 to-violet-600",
+      ring: "ring-indigo-300",
+    }
+  );
+}
 
 // ─── Format Selector ─────────────────────────────────────────────────────────
 
 interface FormatSelectorProps {
-  selected: ImageFormat;
-  onChange: (f: ImageFormat) => void;
+  formats: FormatItem[];
+  selected: string;
+  onChange: (f: string) => void;
   sourceExt?: string;
 }
 
-function FormatSelector({ selected, onChange, sourceExt }: FormatSelectorProps) {
+function FormatSelector({ formats, selected, onChange, sourceExt }: FormatSelectorProps) {
   return (
     <div>
       <p className="mb-3 text-sm font-semibold text-slate-700">Convert to</p>
       <div className="flex flex-wrap gap-2.5">
-        {IMAGE_FORMATS.map(({ ext, label, color, ring }) => {
-          const isSelected = selected === ext;
-          const isSame = sourceExt === ext;
+        {formats.map(({ id, label, color, ring }) => {
+          const isSelected = selected === id;
+          const isSame = sourceExt === id;
           return (
             <button
-              key={ext}
-              onClick={() => onChange(ext as ImageFormat)}
-              id={`format-btn-${ext}`}
+              key={id}
+              onClick={() => onChange(id)}
+              id={`format-btn-${id}`}
               title={isSame ? "Same as source format" : undefined}
               className={`
                 relative flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold
@@ -200,10 +222,26 @@ function ErrorAlert({ message, onDismiss }: ErrorAlertProps) {
 
 export default function ImageConverterClient() {
   const [file, setFile] = useState<File | null>(null);
-  const [targetFormat, setTargetFormat] = useState<ImageFormat>("png");
+  const [formats, setFormats] = useState<FormatItem[]>(DEFAULT_FORMATS);
+  const [targetFormat, setTargetFormat] = useState<string>("png");
   const [state, setState] = useState<ToolState>("idle");
   const [result, setResult] = useState<ConversionResult | null>(null);
   const [error, setError] = useState<ConversionError | null>(null);
+
+  // Fetch dynamic target extensions supported by the backend metadata endpoint GET /filetools/convert-img/
+  useEffect(() => {
+    fetchImageConvertMetadata().then((items) => {
+      if (items && items.length > 0) {
+        setFormats(
+          items.map((item) => ({
+            id: item.id,
+            label: item.identity || item.id.toUpperCase(),
+            ...getFormatStyle(item.id),
+          }))
+        );
+      }
+    });
+  }, []);
 
   const handleFileSelect = useCallback((f: File | null) => {
     setFile(f);
@@ -302,6 +340,7 @@ export default function ImageConverterClient() {
 
                 {/* Format pills */}
                 <FormatSelector
+                  formats={formats}
                   selected={targetFormat}
                   onChange={setTargetFormat}
                   sourceExt={sourceExt}

@@ -25,6 +25,15 @@ export interface GoogleLoginResponse {
   url: string;
 }
 
+export interface TargetExtensionItem {
+  id: string;
+  identity: string;
+}
+
+export interface ConvertImageMetadata {
+  target_ext: TargetExtensionItem[];
+}
+
 // ---------------------------------------------------------------------------
 // Reusable API Client Class
 // ---------------------------------------------------------------------------
@@ -227,6 +236,16 @@ export class ApiClient {
 
   public jpgToWebp(file: File) {
     return this.uploadFile(API.tools.jpgToWebp, file);
+  }
+
+  /**
+   * GET /filetools/convert-img/
+   * Fetches metadata containing target image formats supported by backend.
+   */
+  public async getImageConvertMetadata(): Promise<ConvertImageMetadata> {
+    return this.handleResponse<ConvertImageMetadata>(
+      this.client.get(API.tools.convertImage)
+    );
   }
 
   /**
