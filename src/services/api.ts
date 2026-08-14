@@ -71,6 +71,12 @@ const API = {
      * Fields: file (image), target_ext (jpg|jpeg|png|webp|bmp|tiff|ico)
      */
     convertImage: "/filetools/convert-img",
+
+    /**
+     * POST multipart/form-data — compress image.
+     * Fields: file, compression_level (low|medium|high), quality (1-95)
+     */
+    compressImage: "/filetools/compress-img",
   },
 } as const;
 

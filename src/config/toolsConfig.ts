@@ -53,6 +53,19 @@ export const tools: ToolConfig[] = [
     processFn: compressPdf,
   },
   {
+    slug: "compress-image",
+    name: "Compress Image",
+    shortName: "Compress",
+    description: "Reduce image file size while maintaining quality",
+    longDescription:
+      "Compress JPG, PNG, WebP, GIF, BMP, and TIFF images instantly. Customize compression levels and quality ranges for maximum file size reduction.",
+    icon: "🗜️",
+    gradient: "from-emerald-500 to-teal-600",
+    acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tiff,.ico",
+    acceptedLabel: "Any image (JPG, PNG, WebP, GIF, BMP, TIFF, ICO)",
+    processFn: notImplemented,
+  },
+  {
     slug: "excel-to-pdf",
     name: "Excel to PDF",
     shortName: "Convert",
