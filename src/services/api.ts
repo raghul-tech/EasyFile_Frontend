@@ -55,7 +55,7 @@ const API = {
     excelToPdf: "/api/tools/excel-to-pdf",
 
     /** POST multipart/form-data — resize an image */
-    resizeImage: "/api/tools/resize-image",
+    resizeImage: "/filetools/resize-img",
 
     /** POST multipart/form-data — convert JPG → PNG */
     jpgToPng: "/api/tools/jpg-to-png",
@@ -70,7 +70,13 @@ const API = {
      * POST multipart/form-data — universal image format converter.
      * Fields: file (image), target_ext (jpg|jpeg|png|webp|bmp|tiff|ico)
      */
-    convertImage: "/filetools/convert-img/",
+    convertImage: "/filetools/convert-img",
+
+    /**
+     * POST multipart/form-data — compress image.
+     * Fields: file, compression_level (low|medium|high), quality (1-95)
+     */
+    compressImage: "/filetools/compress-img",
   },
 } as const;
 

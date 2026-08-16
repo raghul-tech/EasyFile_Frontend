@@ -2,7 +2,7 @@
 // EasyFile — API & Mock Service Layer
 // =============================================================================
 
-import { apiClient, BackendUserData } from "./apiClient";
+import { apiClient, BackendUserData, CompressImageMetadata } from "./apiClient";
 
 export interface ProcessedFileResult {
   success: boolean;
@@ -122,13 +122,19 @@ export async function excelToPdf(file: File): Promise<ProcessedFileResult> {
 
 export async function resizeImage(file: File): Promise<ProcessedFileResult> {
   try {
-    const data = await apiClient.resizeImage(file);
-    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    const { blob, fileName } = await apiClient.resizeImage({
+      file,
+      width: 800,
+      height: 600,
+      unit: "px",
+      maintain_aspect_ratio: true,
+    });
+    const downloadUrl = typeof window !== "undefined" ? URL.createObjectURL(blob) : "";
     return {
       success: true,
-      fileName: file.name.replace(/\.(\w+)$/, "_resized.$1"),
+      fileName,
       originalSize: formatBytes(file.size),
-      processedSize: data?.size ? formatBytes(data.size) : "Resized",
+      processedSize: formatBytes(blob.size),
       downloadUrl,
       message: "Successfully resized image",
     };
@@ -399,5 +405,68 @@ export async function fetchImageConvertMetadata(): Promise<Array<{ id: string; i
     return [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * GET /filetools/resize-img
+ * Fetch dynamic list of units supported by backend.
+ */
+export async function fetchImageResizeMetadata(): Promise<Array<{ id: string; identity: string }>> {
+  try {
+    const data = await apiClient.getImageResizeMetadata();
+    if (data && Array.isArray(data.units) && data.units.length > 0) {
+      return data.units;
+    }
+    return [
+      { id: "px", identity: "Pixels" },
+      { id: "percent", identity: "Percentage" },
+    ];
+  } catch {
+    return [
+      { id: "px", identity: "Pixels" },
+      { id: "percent", identity: "Percentage" },
+    ];
+  }
+}
+
+/**
+ * GET /filetools/compress-img
+ * Fetch dynamic compression levels, quality range, and default level from backend.
+ */
+export async function fetchImageCompressMetadata(): Promise<CompressImageMetadata> {
+  const fallback: CompressImageMetadata = {
+    compression_levels: [
+      { id: "low", identity: "Low" },
+      { id: "medium", identity: "Medium" },
+      { id: "high", identity: "High" },
+    ],
+    compression_levels_quality: [
+      { id: 80, identity: "Low" },
+      { id: 60, identity: "Medium" },
+      { id: 35, identity: "High" },
+    ],
+    quality_range: {
+      min: 1,
+      max: 95,
+    },
+    default_level: "medium",
+  };
+
+  try {
+    const data = await apiClient.getImageCompressMetadata();
+    if (data && Array.isArray(data.compression_levels) && data.compression_levels.length > 0) {
+      return {
+        compression_levels: data.compression_levels,
+        compression_levels_quality: Array.isArray(data.compression_levels_quality)
+          ? data.compression_levels_quality
+          : fallback.compression_levels_quality,
+        quality_range: data.quality_range || { min: 1, max: 95 },
+        default_level: data.default_level || "medium",
+      };
+    }
+    return fallback;
+  } catch {
+    return fallback;
   }
 }
