@@ -2,7 +2,7 @@
 // EasyFile — API & Mock Service Layer
 // =============================================================================
 
-import { apiClient, BackendUserData, CompressImageMetadata } from "./apiClient";
+import { apiClient, BackendUserData, CompressImageMetadata, CompressPdfMetadata } from "./apiClient";
 
 export interface ProcessedFileResult {
   success: boolean;
@@ -72,15 +72,22 @@ function mapBackendUser(data: BackendUserData) {
 // TOOL API FUNCTIONS (Integrated with Backend)
 // =============================================================================
 
-export async function compressPdf(file: File): Promise<ProcessedFileResult> {
+export async function compressPdf(
+  file: File,
+  compression_level: string = "medium"
+): Promise<ProcessedFileResult> {
   try {
-    const data = await apiClient.compressPdf(file);
-    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    const { blob, fileName } = await apiClient.compressPdf({
+      file,
+      compression_level,
+    });
+    const downloadUrl =
+      typeof window !== "undefined" ? URL.createObjectURL(blob) : "";
     return {
       success: true,
-      fileName: file.name.replace(".pdf", "_compressed.pdf"),
+      fileName,
       originalSize: formatBytes(file.size),
-      processedSize: data?.size ? formatBytes(data.size) : "Compressed",
+      processedSize: formatBytes(blob.size),
       downloadUrl,
       message: "Successfully compressed PDF",
     };
@@ -462,6 +469,32 @@ export async function fetchImageCompressMetadata(): Promise<CompressImageMetadat
           ? data.compression_levels_quality
           : fallback.compression_levels_quality,
         quality_range: data.quality_range || { min: 1, max: 95 },
+        default_level: data.default_level || "medium",
+      };
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+/**
+ * GET /filetools/compress-pdf
+ * Fetch compression levels and default level for PDF compression.
+ */
+export async function fetchPdfCompressMetadata(): Promise<CompressPdfMetadata> {
+  const fallback: CompressPdfMetadata = {
+    compression_levels: [
+      { id: "low", identity: "Low" },
+      { id: "medium", identity: "Medium" },
+      { id: "high", identity: "High" },
+    ],
+    default_level: "medium",
+  };
+  try {
+    const data = await apiClient.getPdfCompressMetadata();
+    if (data && Array.isArray(data.compression_levels) && data.compression_levels.length > 0) {
+      return {
+        compression_levels: data.compression_levels,
         default_level: data.default_level || "medium",
       };
     }

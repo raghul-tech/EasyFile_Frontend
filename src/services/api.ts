@@ -48,8 +48,8 @@ const API = {
   // Tools — File Processing
   // ---------------------------------------------------------------------------
   tools: {
-    /** POST multipart/form-data — compress a PDF */
-    compressPdf: "/api/tools/compress-pdf",
+    /** GET+POST /filetools/compress-pdf — compress a PDF (metadata + file upload) */
+    compressPdf: "/filetools/compress-pdf",
 
     /** POST multipart/form-data — convert Excel/CSV to PDF */
     excelToPdf: "/api/tools/excel-to-pdf",

@@ -20,6 +20,7 @@ export default function UploadZone({
 }: UploadZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pdfPreviewExpanded, setPdfPreviewExpanded] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isImage = file
@@ -27,9 +28,15 @@ export default function UploadZone({
       /\.(jpe?g|png|webp|gif|bmp|tiff|ico|svg)$/i.test(file.name)
     : false;
 
+  const isPdf = file
+    ? file.type === "application/pdf" || /\.pdf$/i.test(file.name)
+    : false;
+
+  // Generate blob URL for image preview OR pdf preview
   useEffect(() => {
-    if (!file || !isImage) {
+    if (!file || (!isImage && !isPdf)) {
       setPreviewUrl(null);
+      setPdfPreviewExpanded(false);
       return;
     }
     const url = URL.createObjectURL(file);
@@ -37,7 +44,7 @@ export default function UploadZone({
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [file, isImage]);
+  }, [file, isImage, isPdf]);
 
   const handleDrop = useCallback(
     (e: DragEvent<HTMLDivElement>) => {
@@ -75,16 +82,18 @@ export default function UploadZone({
 
   const handleRemove = () => {
     onFileSelect(null);
+    setPdfPreviewExpanded(false);
   };
 
   // --- File selected state ---
   if (file) {
     return (
       <div
-        className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-violet-50/40 p-5 transition-all"
+        className="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-violet-50/40 overflow-hidden transition-all"
         id="upload-zone-selected"
       >
-        <div className="flex items-center gap-4">
+        {/* File info row */}
+        <div className="flex items-center gap-4 p-5">
           {/* File Thumbnail or Icon */}
           {isImage && previewUrl ? (
             <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
@@ -95,9 +104,26 @@ export default function UploadZone({
                 className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
               />
             </div>
+          ) : isPdf ? (
+            /* PDF icon with page count hint */
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-red-100/80 shadow-sm">
+              <svg
+                className="h-8 w-8 text-red-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+            </div>
           ) : (
             <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100/90 text-3xl shadow-sm">
-              {file.name.endsWith(".pdf") ? "📄" : file.name.match(/\.(xlsx?|csv)$/i) ? "📊" : "📎"}
+              {file.name.match(/\.(xlsx?|csv)$/i) ? "📊" : "📎"}
             </div>
           )}
 
@@ -117,6 +143,16 @@ export default function UploadZone({
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
+            {/* Toggle PDF preview */}
+            {isPdf && previewUrl && (
+              <button
+                onClick={() => setPdfPreviewExpanded((v) => !v)}
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-50"
+                title={pdfPreviewExpanded ? "Hide preview" : "Show preview"}
+              >
+                {pdfPreviewExpanded ? "Hide" : "Preview"}
+              </button>
+            )}
             <button
               onClick={() => inputRef.current?.click()}
               disabled={disabled}
@@ -133,6 +169,51 @@ export default function UploadZone({
             </button>
           </div>
         </div>
+
+        {/* PDF inline preview panel */}
+        {isPdf && previewUrl && (
+          <div
+            className={`overflow-hidden transition-all duration-300 ${
+              pdfPreviewExpanded ? "max-h-[480px]" : "max-h-0"
+            }`}
+          >
+            <div className="border-t border-indigo-100 bg-white px-4 pb-4 pt-3">
+              {/* Preview header */}
+              <div className="mb-2 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  <svg className="h-3.5 w-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  PDF Preview
+                </span>
+                <span className="text-[10px] text-slate-400">Scroll to view pages</span>
+              </div>
+              {/* Native browser PDF embed */}
+              <embed
+                src={`${previewUrl}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
+                type="application/pdf"
+                className="h-96 w-full rounded-xl border border-slate-200 bg-slate-100 shadow-inner"
+                title={`Preview: ${file.name}`}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Auto-expanded compact PDF preview (always shown, collapsed) */}
+        {isPdf && previewUrl && !pdfPreviewExpanded && (
+          <button
+            onClick={() => setPdfPreviewExpanded(true)}
+            className="flex w-full items-center justify-center gap-2 border-t border-indigo-100 bg-white/60 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-50/60"
+            id="pdf-preview-expand-btn"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Click to preview PDF
+          </button>
+        )}
 
         <input
           ref={inputRef}
@@ -170,7 +251,7 @@ export default function UploadZone({
       </div>
 
       <p className="text-sm font-semibold text-slate-700">
-        Drag & drop your file here
+        Drag &amp; drop your file here
       </p>
       <p className="mt-1 text-xs text-slate-400">
         or <span className="font-medium text-indigo-500 underline underline-offset-2">click to browse</span>
