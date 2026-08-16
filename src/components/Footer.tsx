@@ -10,13 +10,13 @@ export default function Footer() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center group">
-              <div className="relative h-11 w-40 flex items-center">
+              <div className="relative h-20 w-65 flex items-center">
                 <Image
                   src="/easyfile-brand.png"
                   alt="EasyFile"
                   width={160}
                   height={54}
-                  className="h-full w-auto max-h-11 object-contain transition-transform duration-200 group-hover:scale-105"
+                  className="h-full w-auto max-h-21 object-contain transition-transform duration-200 group-hover:scale-105"
                 />
               </div>
             </Link>

@@ -170,7 +170,7 @@ export default function SignupPage() {
           <Link href="/" className="inline-block group">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-lg shadow-indigo-100 ring-1 ring-slate-200/80 transition-transform group-hover:scale-105">
               <Image
-                src="/easyfile-logo.png"
+                src="/icon.png"
                 alt="EasyFile Logo"
                 width={52}
                 height={52}

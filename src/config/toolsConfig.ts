@@ -95,7 +95,7 @@ export const tools: ToolConfig[] = [
     gradient: "from-blue-500 to-cyan-500",
     acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp",
     acceptedLabel: "Image files (JPG, PNG, WebP, GIF, BMP)",
-    processFn: notImplemented,
+    processFn: resizeImage,
     showInNav: true,
   },
   {
