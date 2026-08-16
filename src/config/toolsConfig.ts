@@ -28,11 +28,13 @@ export interface ToolConfig {
   shortName: string;
   description: string;
   longDescription: string;
-  icon: string;       // Emoji icon for v1
-  gradient: string;   // Tailwind gradient classes for the card
+  icon: string;            // Emoji icon fallback
+  svgIconPath?: string;    // Optional SVG path(s) for crisp icon rendering
+  gradient: string;        // Tailwind gradient classes for the card
   acceptedTypes: string;   // File input accept attribute
   acceptedLabel: string;   // Human-readable accepted types
   processFn: (file: File) => Promise<ProcessedFileResult>;
+  showInNav?: boolean;     // Whether to show in the top navigation bar
 }
 
 // ---------------------------------------------------------------------------
@@ -51,6 +53,7 @@ export const tools: ToolConfig[] = [
     acceptedTypes: ".pdf",
     acceptedLabel: "PDF files (.pdf)",
     processFn: compressPdf,
+    showInNav: true,
   },
   {
     slug: "compress-image",
@@ -59,11 +62,13 @@ export const tools: ToolConfig[] = [
     description: "Reduce image file size while maintaining quality",
     longDescription:
       "Compress JPG, PNG, WebP, GIF, BMP, and TIFF images instantly. Customize compression levels and quality ranges for maximum file size reduction.",
-    icon: "🗜️",
+    icon: "📸",
+    svgIconPath: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
     gradient: "from-emerald-500 to-teal-600",
     acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tiff,.ico",
     acceptedLabel: "Any image (JPG, PNG, WebP, GIF, BMP, TIFF, ICO)",
     processFn: notImplemented,
+    showInNav: true,
   },
   {
     slug: "excel-to-pdf",
@@ -77,6 +82,7 @@ export const tools: ToolConfig[] = [
     acceptedTypes: ".xls,.xlsx,.csv",
     acceptedLabel: "Excel files (.xls, .xlsx, .csv)",
     processFn: excelToPdf,
+    showInNav: true,
   },
   {
     slug: "image-resizer",
@@ -90,6 +96,7 @@ export const tools: ToolConfig[] = [
     acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp",
     acceptedLabel: "Image files (JPG, PNG, WebP, GIF, BMP)",
     processFn: notImplemented,
+    showInNav: true,
   },
   {
     slug: "jpg-to-png",
@@ -155,6 +162,7 @@ export const tools: ToolConfig[] = [
     acceptedTypes: "image/*",
     acceptedLabel: "Any image (JPG, PNG, WebP, BMP, TIFF, ICO …)",
     processFn: notImplemented,
+    showInNav: true,
   },
 ];
 
