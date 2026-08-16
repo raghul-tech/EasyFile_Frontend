@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -22,13 +23,19 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-85 flex-shrink-0 mr-4"
+          className="flex items-center transition-opacity hover:opacity-90 flex-shrink-0 mr-4 group"
           id="nav-logo"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-black text-white shadow-sm shadow-indigo-200">
-            E
-          </span>
-          EasyFile
+          <div className="relative h-11 sm:h-12 w-36 sm:w-44 flex items-center">
+            <Image
+              src="/easyfile-brand.png"
+              alt="EasyFile"
+              width={180}
+              height={60}
+              className="h-full w-auto max-h-12 object-contain transition-transform duration-200 group-hover:scale-105"
+              priority
+            />
+          </div>
         </Link>
 
         {/* Desktop Tool Menubar (Inline links instead of dropdown) */}

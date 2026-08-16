@@ -33,6 +33,11 @@ export const metadata: Metadata = {
     "free file tools",
     "online file converter",
   ],
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
