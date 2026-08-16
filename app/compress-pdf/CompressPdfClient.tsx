@@ -55,13 +55,13 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border-2 border-red-200 bg-red-50/50 animate-in"
+      className="overflow-hidden rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 animate-in"
       id="result-card-success"
     >
       {/* Header */}
-      <div className="flex items-center gap-2 bg-red-100/80 px-6 py-3.5">
+      <div className="flex items-center gap-2 bg-indigo-100/80 px-6 py-3.5">
         <svg
-          className="h-5 w-5 text-red-600"
+          className="h-5 w-5 text-indigo-600"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -73,7 +73,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <span className="text-sm font-semibold text-red-800">
+        <span className="text-sm font-semibold text-indigo-800">
           PDF Compressed Successfully!
         </span>
       </div>
@@ -98,7 +98,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
           </div>
           <div className="rounded-xl bg-white/90 p-3 text-center shadow-xs">
             <p className="text-xs font-medium text-slate-400">Compressed</p>
-            <p className="mt-0.5 text-sm font-semibold text-red-600">
+            <p className="mt-0.5 text-sm font-semibold text-indigo-600">
               {result.compressedSize}
             </p>
           </div>
@@ -106,7 +106,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
             <p className="text-xs font-medium text-slate-400">Reduction</p>
             <p
               className={`mt-0.5 text-sm font-bold ${
-                isSmaller ? "text-red-600" : "text-slate-600"
+                isSmaller ? "text-indigo-600" : "text-slate-600"
               }`}
             >
               {isSmaller ? `-${result.savingsPercentage}%` : "Optimized"}
@@ -118,7 +118,7 @@ function SuccessCard({ result, onReset }: SuccessCardProps) {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <button
             onClick={handleDownload}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-red-200 transition-all hover:shadow-md hover:shadow-red-300 hover:brightness-110 active:scale-[0.98]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 transition-all hover:shadow-md hover:shadow-indigo-300 hover:brightness-110 active:scale-[0.98]"
             id="download-compressed-pdf-button"
           >
             <svg
@@ -279,7 +279,7 @@ export default function CompressPdfClient() {
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
       {/* ── Header ── */}
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-500 via-orange-500 to-amber-500 text-white shadow-lg shadow-red-200">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-600 text-white shadow-lg shadow-indigo-200">
           <svg
             className="h-8 w-8"
             fill="none"
@@ -366,7 +366,7 @@ export default function CompressPdfClient() {
                             flex flex-col items-center justify-center rounded-xl py-3 px-2 text-xs sm:text-sm font-semibold transition-all duration-200 select-none
                             ${
                               isSelected
-                                ? "bg-gradient-to-br from-red-500 to-orange-500 text-white shadow-md shadow-red-200 scale-[1.02]"
+                                ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-200 scale-[1.02]"
                                 : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                             }
                           `}
@@ -387,14 +387,14 @@ export default function CompressPdfClient() {
                   </div>
 
                   {/* File info pill */}
-                  <div className="flex items-center justify-between rounded-xl bg-red-50/70 px-4 py-3 text-xs border border-red-100 text-slate-700">
+                  <div className="flex items-center justify-between rounded-xl bg-indigo-50/70 px-4 py-3 text-xs border border-indigo-100 text-slate-700">
                     <span className="text-slate-500">
                       File:{" "}
                       <strong className="text-slate-700 truncate max-w-[160px] inline-block align-bottom">
                         {file.name}
                       </strong>
                     </span>
-                    <span className="font-semibold text-red-700">
+                    <span className="font-semibold text-indigo-700">
                       Size: <strong>{formatBytes(file.size)}</strong>
                     </span>
                   </div>
@@ -409,8 +409,8 @@ export default function CompressPdfClient() {
                       text-white shadow-md transition-all duration-200
                       ${
                         state === "compressing"
-                          ? "bg-red-300 cursor-not-allowed"
-                          : "bg-gradient-to-r from-red-500 via-orange-500 to-amber-500 hover:shadow-lg hover:shadow-red-200 hover:brightness-110 active:scale-[0.98]"
+                          ? "bg-indigo-300 cursor-not-allowed"
+                          : "bg-gradient-to-r from-indigo-500 via-violet-600 to-purple-600 hover:shadow-lg hover:shadow-indigo-200 hover:brightness-110 active:scale-[0.98]"
                       }
                     `}
                   >
@@ -465,7 +465,7 @@ export default function CompressPdfClient() {
       {/* ── Info Section ── */}
       <div className="mt-8 rounded-2xl bg-slate-50 p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
             <svg
               className="h-4 w-4"
               fill="none"
