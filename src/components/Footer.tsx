@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { tools } from "@/src/config/toolsConfig";
 
@@ -8,11 +9,16 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs text-white">
-                E
-              </span>
-              EasyFile
+            <Link href="/" className="inline-flex items-center group">
+              <div className="relative h-20 w-65 flex items-center">
+                <Image
+                  src="/easyfile-brand.png"
+                  alt="EasyFile"
+                  width={160}
+                  height={54}
+                  className="h-full w-auto max-h-21 object-contain transition-transform duration-200 group-hover:scale-105"
+                />
+              </div>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-slate-500">
               Free file utility tools. Compress, convert, and resize your files instantly — no signup required.

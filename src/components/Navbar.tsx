@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -22,13 +23,19 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-85 flex-shrink-0 mr-4"
+          className="flex items-center transition-opacity hover:opacity-90 flex-shrink-0 mr-4 group"
           id="nav-logo"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-black text-white shadow-sm shadow-indigo-200">
-            E
-          </span>
-          EasyFile
+          <div className="relative h-20 w-65 flex items-center">
+            <Image
+              src="/easyfile-brand.png"
+              alt="EasyFile"
+              width={160}
+              height={54}
+              className="h-full w-auto max-h-21 object-contain transition-transform duration-200 group-hover:scale-105"
+              priority
+            />
+          </div>
         </Link>
 
         {/* Desktop Tool Menubar (Inline links instead of dropdown) */}
@@ -40,11 +47,10 @@ export default function Navbar() {
               <Link
                 key={tool.slug}
                 href={href}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  isActive
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${isActive
                     ? "bg-indigo-50 text-indigo-700 shadow-xs ring-1 ring-indigo-200/60"
                     : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-                }`}
+                  }`}
                 id={`nav-tool-${tool.slug}`}
               >
                 {tool.svgIconPath ? (
@@ -130,11 +136,10 @@ export default function Navbar() {
             <Link
               key={tool.slug}
               href={href}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                isActive
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${isActive
                   ? "bg-indigo-600 text-white"
                   : "text-slate-600 hover:bg-slate-200/70"
-              }`}
+                }`}
             >
               {tool.svgIconPath ? (
                 <span className={`flex h-4 w-4 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
@@ -167,11 +172,10 @@ export default function Navbar() {
                     key={tool.slug}
                     href={href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
-                      isActive
+                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${isActive
                         ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/60"
                         : "text-slate-600 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     {tool.svgIconPath ? (
                       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>

@@ -79,10 +79,22 @@ export interface CompressImageParams {
   quality?: number;
 }
 
+// PDF Compress types
+export interface CompressPdfMetadata {
+  compression_levels: CompressionLevelItem[];
+  default_level: string;
+}
+
+export interface CompressPdfParams {
+  file: File;
+  compression_level: string;
+}
+
 // In-memory cache to ensure metadata endpoints are called only once
 let convertMetaCache: Promise<ConvertImageMetadata> | null = null;
 let resizeMetaCache: Promise<ResizeImageMetadata> | null = null;
 let compressMetaCache: Promise<CompressImageMetadata> | null = null;
+let compressPdfMetaCache: Promise<CompressPdfMetadata> | null = null;
 
 // ---------------------------------------------------------------------------
 // Reusable API Client Class
@@ -261,8 +273,84 @@ export class ApiClient {
     );
   }
 
-  public compressPdf(file: File) {
-    return this.uploadFile(API.tools.compressPdf, file);
+  /**
+   * GET /filetools/compress-pdf
+   * Fetches metadata containing compression levels and default level for PDF.
+   */
+  public async getPdfCompressMetadata(): Promise<CompressPdfMetadata> {
+    if (!compressPdfMetaCache) {
+      compressPdfMetaCache = this.handleResponse<CompressPdfMetadata>(
+        this.client.get(API.tools.compressPdf)
+      ).catch((err) => {
+        compressPdfMetaCache = null;
+        throw err;
+      });
+    }
+    return compressPdfMetaCache;
+  }
+
+  /**
+   * POST /filetools/compress-pdf
+   * Compresses a PDF with the selected compression level.
+   * Returns a Blob (binary response) + suggested file name on success,
+   * or throws an Error with the backend error message on failure.
+   */
+  public async compressPdf({
+    file,
+    compression_level,
+  }: CompressPdfParams): Promise<{ blob: Blob; fileName: string }> {
+    const baseURL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("compression_level", compression_level);
+
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("easyfile_token")
+        : null;
+
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Token ${token}`;
+
+    const response = await fetch(`${baseURL}${API.tools.compressPdf}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+
+    if (!response.ok) {
+      let errorMessage = "PDF compression failed. Please try again.";
+      try {
+        const errJson = await response.json();
+        if (errJson?.error && typeof errJson.error === "string") {
+          errorMessage = errJson.error;
+        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
+          errorMessage = errJson.data.error;
+        } else if (typeof errJson?.data === "string") {
+          errorMessage = errJson.data;
+        } else {
+          const messages: string[] = [];
+          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
+          for (const [key, val] of Object.entries(obj)) {
+            if (Array.isArray(val)) {
+              messages.push(...val.map((v) => String(v)));
+            } else if (typeof val === "string" && key !== "status") {
+              messages.push(val);
+            }
+          }
+          if (messages.length > 0) errorMessage = messages.join(" ");
+        }
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const blob = await response.blob();
+    const baseName = file.name.replace(/\.pdf$/i, "");
+    return { blob, fileName: `${baseName}_compressed.pdf` };
   }
 
   public excelToPdf(file: File) {

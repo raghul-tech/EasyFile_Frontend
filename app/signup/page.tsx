@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent, type ClipboardEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/context/AuthContext";
@@ -166,9 +167,18 @@ export default function SignupPage() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-bold text-white shadow-lg shadow-indigo-200">
-            E
-          </div>
+          <Link href="/" className="inline-block group">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-lg shadow-indigo-100 ring-1 ring-slate-200/80 transition-transform group-hover:scale-105">
+              <Image
+                src="/icon.png"
+                alt="EasyFile Logo"
+                width={52}
+                height={52}
+                className="h-full w-full object-contain"
+                priority
+              />
+            </div>
+          </Link>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {step === "details" ? "Create your account" : "Verify your email"}
           </h1>

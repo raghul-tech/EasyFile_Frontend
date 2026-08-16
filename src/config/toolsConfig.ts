@@ -49,7 +49,9 @@ export const tools: ToolConfig[] = [
     longDescription:
       "Upload your PDF and we'll compress it to a smaller size while maintaining readability. Perfect for email attachments and web uploads.",
     icon: "📄",
-    gradient: "from-red-500 to-orange-500",
+    svgIconPath:
+      "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    gradient: "from-indigo-500 to-violet-600",
     acceptedTypes: ".pdf",
     acceptedLabel: "PDF files (.pdf)",
     processFn: compressPdf,
@@ -95,7 +97,7 @@ export const tools: ToolConfig[] = [
     gradient: "from-blue-500 to-cyan-500",
     acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp",
     acceptedLabel: "Image files (JPG, PNG, WebP, GIF, BMP)",
-    processFn: notImplemented,
+    processFn: resizeImage,
     showInNav: true,
   },
   {
