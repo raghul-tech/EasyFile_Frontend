@@ -399,6 +399,9 @@ export class ApiClient {
         } else if (errJson?.message) {
           errorMessage = errJson.message;
         }
+        else if (errJson?.non_field_errors) {
+          errorMessage = errJson.non_field_errors
+        }
       } catch {
         errorMessage = postRes.statusText || errorMessage;
       }
@@ -421,7 +424,7 @@ export class ApiClient {
 
     // 3. Poll GET /filetools/excel-to-pdf/{task_id} until completed
     const maxAttempts = 60; // Poll for up to ~90 seconds
-    const intervalMs = 1500;
+    const intervalMs = 4500;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
@@ -475,9 +478,9 @@ export class ApiClient {
         if (status === "failed" || status === "error") {
           throw new Error(
             pollJson?.data?.error ||
-              pollJson?.error ||
-              pollJson?.message ||
-              "Excel to PDF conversion failed."
+            pollJson?.error ||
+            pollJson?.message ||
+            "Excel to PDF conversion failed."
           );
         }
 
