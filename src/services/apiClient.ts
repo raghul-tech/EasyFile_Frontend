@@ -353,8 +353,172 @@ export class ApiClient {
     return { blob, fileName: `${baseName}_compressed.pdf` };
   }
 
-  public excelToPdf(file: File) {
-    return this.uploadFile(API.tools.excelToPdf, file);
+  /**
+   * POST /filetools/excel-to-pdf
+   * Uploads an Excel/CSV file, gets a Celery task_id, and polls
+   * GET /filetools/excel-to-pdf/{task_id} until completion.
+   * Returns a Blob + fileName on success, or throws an Error on failure.
+   */
+  public async excelToPdf(
+    file: File,
+    onProgress?: (status: string) => void
+  ): Promise<{ blob: Blob; fileName: string }> {
+    const baseURL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+
+    const form = new FormData();
+    form.append("file", file);
+
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("easyfile_token")
+        : null;
+
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Token ${token}`;
+
+    onProgress?.("Uploading file…");
+
+    // 1. Submit file to initiate conversion task
+    const postRes = await fetch(`${baseURL}${API.tools.excelToPdf}`, {
+      method: "POST",
+      headers,
+      body: form,
+    });
+
+    if (!postRes.ok) {
+      let errorMessage = "Failed to start Excel to PDF conversion.";
+      try {
+        const errJson = await postRes.json();
+        if (errJson?.error && typeof errJson.error === "string") {
+          errorMessage = errJson.error;
+        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
+          errorMessage = errJson.data.error;
+        } else if (typeof errJson?.data === "string") {
+          errorMessage = errJson.data;
+        } else if (errJson?.message) {
+          errorMessage = errJson.message;
+        }
+      } catch {
+        errorMessage = postRes.statusText || errorMessage;
+      }
+      throw new Error(errorMessage);
+    }
+
+    // 2. Parse initial response to get task_id
+    const postJson = await postRes.json();
+    const taskId =
+      postJson?.data?.task_id ||
+      postJson?.task_id ||
+      postJson?.data?.id ||
+      postJson?.id;
+
+    if (!taskId) {
+      throw new Error("No task ID returned from server.");
+    }
+
+    onProgress?.("Converting Excel to PDF…");
+
+    // 3. Poll GET /filetools/excel-to-pdf/{task_id} until completed
+    const maxAttempts = 60; // Poll for up to ~90 seconds
+    const intervalMs = 1500;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+
+      const pollRes = await fetch(`${baseURL}${API.tools.excelToPdf}/${taskId}`, {
+        headers,
+      });
+
+      if (!pollRes.ok) {
+        let errMessage = "Error during Excel conversion.";
+        try {
+          const errJson = await pollRes.json();
+          errMessage =
+            errJson?.error ||
+            errJson?.data?.error ||
+            errJson?.message ||
+            errMessage;
+        } catch {
+          errMessage = pollRes.statusText || errMessage;
+        }
+        throw new Error(errMessage);
+      }
+
+      const contentType = pollRes.headers.get("content-type") || "";
+
+      // If backend returns PDF binary directly
+      if (
+        contentType.includes("application/pdf") ||
+        contentType.includes("application/octet-stream")
+      ) {
+        const blob = await pollRes.blob();
+        const baseName = file.name.replace(/\.(xlsx?|csv)$/i, "");
+        return { blob, fileName: `${baseName}.pdf` };
+      }
+
+      // If response is JSON, check task status
+      try {
+        const pollJson = await pollRes.clone().json();
+        const status = (
+          pollJson?.data?.status ||
+          pollJson?.status ||
+          pollJson?.state ||
+          ""
+        ).toLowerCase();
+
+        if (status === "processing" || status === "pending" || status === "started") {
+          onProgress?.("Processing spreadsheet…");
+          continue;
+        }
+
+        if (status === "failed" || status === "error") {
+          throw new Error(
+            pollJson?.data?.error ||
+              pollJson?.error ||
+              pollJson?.message ||
+              "Excel to PDF conversion failed."
+          );
+        }
+
+        // If completed with a download_url / file_url
+        const fileUrl =
+          pollJson?.data?.download_url ||
+          pollJson?.data?.file_url ||
+          pollJson?.download_url ||
+          pollJson?.file_url;
+
+        if (fileUrl) {
+          const downloadRes = await fetch(fileUrl, { headers });
+          const blob = await downloadRes.blob();
+          const baseName = file.name.replace(/\.(xlsx?|csv)$/i, "");
+          return { blob, fileName: `${baseName}.pdf` };
+        }
+
+        // If status is success/completed and it's a blob
+        if (status === "success" || status === "completed") {
+          const blob = await pollRes.blob();
+          const baseName = file.name.replace(/\.(xlsx?|csv)$/i, "");
+          return { blob, fileName: `${baseName}.pdf` };
+        }
+      } catch (jsonErr: any) {
+        // If not JSON, try reading as binary blob
+        if (
+          jsonErr?.message &&
+          !jsonErr.message.includes("Unexpected token") &&
+          !jsonErr.message.includes("JSON")
+        ) {
+          throw jsonErr;
+        }
+        const blob = await pollRes.blob();
+        if (blob.size > 0) {
+          const baseName = file.name.replace(/\.(xlsx?|csv)$/i, "");
+          return { blob, fileName: `${baseName}.pdf` };
+        }
+      }
+    }
+
+    throw new Error("Conversion timed out. Please try again.");
   }
 
   public jpgToPng(file: File) {

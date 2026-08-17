@@ -105,13 +105,14 @@ export async function compressPdf(
 
 export async function excelToPdf(file: File): Promise<ProcessedFileResult> {
   try {
-    const data = await apiClient.excelToPdf(file);
-    const downloadUrl = typeof data === "string" ? data : data?.download_url || data?.file_url || "";
+    const { blob, fileName } = await apiClient.excelToPdf(file);
+    const downloadUrl =
+      typeof window !== "undefined" ? URL.createObjectURL(blob) : "";
     return {
       success: true,
-      fileName: file.name.replace(/\.(xlsx?|csv)$/i, ".pdf"),
+      fileName,
       originalSize: formatBytes(file.size),
-      processedSize: data?.size ? formatBytes(data.size) : "Converted",
+      processedSize: formatBytes(blob.size),
       downloadUrl,
       message: "Successfully converted Excel to PDF",
     };
