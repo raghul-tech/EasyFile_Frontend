@@ -96,6 +96,108 @@ let resizeMetaCache: Promise<ResizeImageMetadata> | null = null;
 let compressMetaCache: Promise<CompressImageMetadata> | null = null;
 let compressPdfMetaCache: Promise<CompressPdfMetadata> | null = null;
 
+/**
+ * Helper function to parse error message from any backend JSON payload.
+ * Supports:
+ * - { "non_field_errors": ["Invalid password"] }
+ * - { "error": ["Invalid password"] }
+ * - { "error": "Invalid password" }
+ * - { "message": "..." } or { "detail": "..." }
+ * - Nested payloads under "data": { "data": { ... } }
+ * - Field error maps: { "password": ["This field is required."] }
+ */
+export function parseApiErrorPayload(
+  payload: any,
+  defaultFallback = "Request failed. Please try again."
+): string {
+  if (!payload) return defaultFallback;
+  if (typeof payload === "string") return payload;
+
+  // 1. Direct non_field_errors (Array or string)
+  if (Array.isArray(payload.non_field_errors) && payload.non_field_errors.length > 0) {
+    return payload.non_field_errors.map((e: any) => String(e)).join(" ");
+  }
+  if (typeof payload.non_field_errors === "string" && payload.non_field_errors.trim()) {
+    return payload.non_field_errors;
+  }
+
+  // 2. Direct error (Array or string)
+  if (Array.isArray(payload.error) && payload.error.length > 0) {
+    return payload.error.map((e: any) => String(e)).join(" ");
+  }
+  if (typeof payload.error === "string" && payload.error.trim()) {
+    return payload.error;
+  }
+
+  // 3. Nested within data object
+  if (payload.data && typeof payload.data === "object") {
+    if (Array.isArray(payload.data.non_field_errors) && payload.data.non_field_errors.length > 0) {
+      return payload.data.non_field_errors.map((e: any) => String(e)).join(" ");
+    }
+    if (typeof payload.data.non_field_errors === "string" && payload.data.non_field_errors.trim()) {
+      return payload.data.non_field_errors;
+    }
+    if (Array.isArray(payload.data.error) && payload.data.error.length > 0) {
+      return payload.data.error.map((e: any) => String(e)).join(" ");
+    }
+    if (typeof payload.data.error === "string" && payload.data.error.trim()) {
+      return payload.data.error;
+    }
+    if (typeof payload.data.message === "string" && payload.data.message.trim()) {
+      return payload.data.message;
+    }
+    if (typeof payload.data.detail === "string" && payload.data.detail.trim()) {
+      return payload.data.detail;
+    }
+  }
+
+  // 4. Data is a direct string
+  if (typeof payload.data === "string" && payload.data.trim()) {
+    return payload.data;
+  }
+
+  // 5. Direct message / detail
+  if (typeof payload.message === "string" && payload.message.trim()) {
+    return payload.message;
+  }
+  if (typeof payload.detail === "string" && payload.detail.trim()) {
+    return payload.detail;
+  }
+
+  // 6. Iterate through dictionary fields (e.g. { username: ["User exists"], password: ["Too short"] })
+  const targetObj = payload.data && typeof payload.data === "object" ? payload.data : payload;
+  const messages: string[] = [];
+  for (const [key, val] of Object.entries(targetObj)) {
+    if (key === "status" || key === "action_code") continue;
+    if (Array.isArray(val)) {
+      messages.push(...val.map((v) => String(v)));
+    } else if (typeof val === "string") {
+      messages.push(val);
+    }
+  }
+
+  if (messages.length > 0) {
+    return messages.join(" ");
+  }
+
+  return defaultFallback;
+}
+
+/**
+ * Helper function to extract a clear error message from a fetch Response object.
+ */
+export async function extractErrorMessage(
+  response: Response,
+  defaultFallback = "Request failed. Please try again."
+): Promise<string> {
+  try {
+    const errJson = await response.json();
+    return parseApiErrorPayload(errJson, response.statusText || defaultFallback);
+  } catch {
+    return response.statusText || defaultFallback;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Reusable API Client Class
 // ---------------------------------------------------------------------------
@@ -125,7 +227,21 @@ export class ApiClient {
   }
 
   /**
-   * Reusable response handler.
+   * Helper to retrieve auth headers for standard fetch calls
+   */
+  private getAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {};
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("easyfile_token");
+      if (token) {
+        headers["Authorization"] = `Token ${token}`;
+      }
+    }
+    return headers;
+  }
+
+  /**
+   * Reusable response handler for Axios requests.
    * Extracts `data` on "success" or throws an Error with the backend message.
    */
   private async handleResponse<T>(
@@ -139,21 +255,19 @@ export class ApiClient {
         return resData.data;
       }
 
-      const errorMessage =
-        typeof resData?.data === "string"
-          ? resData.data
-          : (resData as any)?.message || "Request failed. Please try again.";
+      const errorMessage = parseApiErrorPayload(
+        resData,
+        "Request failed. Please try again."
+      );
       throw new Error(errorMessage);
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
-        const backendError = error.response?.data as BaseApiResponse<any>;
+        const backendError = error.response?.data;
         if (backendError) {
-          const message =
-            typeof backendError.data === "string"
-              ? backendError.data
-              : (backendError as any)?.message ||
-              (backendError as any)?.detail ||
-              "An error occurred.";
+          const message = parseApiErrorPayload(
+            backendError,
+            error.message || "An error occurred."
+          );
           throw new Error(message);
         }
         throw new Error(
@@ -306,13 +420,7 @@ export class ApiClient {
     form.append("file", file);
     form.append("compression_level", compression_level);
 
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("easyfile_token")
-        : null;
-
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Token ${token}`;
+    const headers = this.getAuthHeaders();
 
     const response = await fetch(`${baseURL}${API.tools.compressPdf}`, {
       method: "POST",
@@ -321,30 +429,10 @@ export class ApiClient {
     });
 
     if (!response.ok) {
-      let errorMessage = "PDF compression failed. Please try again.";
-      try {
-        const errJson = await response.json();
-        if (errJson?.error && typeof errJson.error === "string") {
-          errorMessage = errJson.error;
-        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
-          errorMessage = errJson.data.error;
-        } else if (typeof errJson?.data === "string") {
-          errorMessage = errJson.data;
-        } else {
-          const messages: string[] = [];
-          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
-          for (const [key, val] of Object.entries(obj)) {
-            if (Array.isArray(val)) {
-              messages.push(...val.map((v) => String(v)));
-            } else if (typeof val === "string" && key !== "status") {
-              messages.push(val);
-            }
-          }
-          if (messages.length > 0) errorMessage = messages.join(" ");
-        }
-      } catch {
-        errorMessage = response.statusText || errorMessage;
-      }
+      const errorMessage = await extractErrorMessage(
+        response,
+        "PDF compression failed. Please try again."
+      );
       throw new Error(errorMessage);
     }
 
@@ -369,13 +457,7 @@ export class ApiClient {
     const form = new FormData();
     form.append("file", file);
 
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("easyfile_token")
-        : null;
-
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Token ${token}`;
+    const headers = this.getAuthHeaders();
 
     onProgress?.("Uploading file…");
 
@@ -387,24 +469,10 @@ export class ApiClient {
     });
 
     if (!postRes.ok) {
-      let errorMessage = "Failed to start Excel to PDF conversion.";
-      try {
-        const errJson = await postRes.json();
-        if (errJson?.error && typeof errJson.error === "string") {
-          errorMessage = errJson.error;
-        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
-          errorMessage = errJson.data.error;
-        } else if (typeof errJson?.data === "string") {
-          errorMessage = errJson.data;
-        } else if (errJson?.message) {
-          errorMessage = errJson.message;
-        }
-        else if (errJson?.non_field_errors) {
-          errorMessage = errJson.non_field_errors
-        }
-      } catch {
-        errorMessage = postRes.statusText || errorMessage;
-      }
+      const errorMessage = await extractErrorMessage(
+        postRes,
+        "Failed to start Excel to PDF conversion."
+      );
       throw new Error(errorMessage);
     }
 
@@ -434,17 +502,10 @@ export class ApiClient {
       });
 
       if (!pollRes.ok) {
-        let errMessage = "Error during Excel conversion.";
-        try {
-          const errJson = await pollRes.json();
-          errMessage =
-            errJson?.error ||
-            errJson?.data?.error ||
-            errJson?.message ||
-            errMessage;
-        } catch {
-          errMessage = pollRes.statusText || errMessage;
-        }
+        const errMessage = await extractErrorMessage(
+          pollRes,
+          "Error during Excel conversion."
+        );
         throw new Error(errMessage);
       }
 
@@ -569,14 +630,7 @@ export class ApiClient {
     form.append("file", file);
     form.append("target_ext", targetExt);
 
-    // Get token if logged in
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("easyfile_token")
-        : null;
-
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Token ${token}`;
+    const headers = this.getAuthHeaders();
 
     const response = await fetch(`${baseURL}${API.tools.convertImage}`, {
       method: "POST",
@@ -585,30 +639,10 @@ export class ApiClient {
     });
 
     if (!response.ok) {
-      let errorMessage = "Conversion failed. Please try again.";
-      try {
-        const errJson = await response.json();
-        if (errJson?.error && typeof errJson.error === "string") {
-          errorMessage = errJson.error;
-        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
-          errorMessage = errJson.data.error;
-        } else if (typeof errJson?.data === "string") {
-          errorMessage = errJson.data;
-        } else {
-          const messages: string[] = [];
-          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
-          for (const [key, val] of Object.entries(obj)) {
-            if (Array.isArray(val)) {
-              messages.push(...val.map((v) => String(v)));
-            } else if (typeof val === "string" && key !== "status") {
-              messages.push(val);
-            }
-          }
-          if (messages.length > 0) errorMessage = messages.join(" ");
-        }
-      } catch {
-        errorMessage = response.statusText || errorMessage;
-      }
+      const errorMessage = await extractErrorMessage(
+        response,
+        "Conversion failed. Please try again."
+      );
       throw new Error(errorMessage);
     }
 
@@ -660,14 +694,7 @@ export class ApiClient {
     form.append("unit", unit);
     form.append("maintain_aspect_ratio", String(maintain_aspect_ratio));
 
-    // Get token if logged in
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("easyfile_token")
-        : null;
-
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Token ${token}`;
+    const headers = this.getAuthHeaders();
 
     const response = await fetch(`${baseURL}${API.tools.resizeImage}`, {
       method: "POST",
@@ -676,30 +703,10 @@ export class ApiClient {
     });
 
     if (!response.ok) {
-      let errorMessage = "Image resizing failed. Please try again.";
-      try {
-        const errJson = await response.json();
-        if (errJson?.error && typeof errJson.error === "string") {
-          errorMessage = errJson.error;
-        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
-          errorMessage = errJson.data.error;
-        } else if (typeof errJson?.data === "string") {
-          errorMessage = errJson.data;
-        } else {
-          const messages: string[] = [];
-          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
-          for (const [key, val] of Object.entries(obj)) {
-            if (Array.isArray(val)) {
-              messages.push(...val.map((v) => String(v)));
-            } else if (typeof val === "string" && key !== "status") {
-              messages.push(val);
-            }
-          }
-          if (messages.length > 0) errorMessage = messages.join(" ");
-        }
-      } catch {
-        errorMessage = response.statusText || errorMessage;
-      }
+      const errorMessage = await extractErrorMessage(
+        response,
+        "Image resizing failed. Please try again."
+      );
       throw new Error(errorMessage);
     }
 
@@ -746,14 +753,7 @@ export class ApiClient {
       form.append("quality", String(quality));
     }
 
-    // Get token if logged in
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("easyfile_token")
-        : null;
-
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Token ${token}`;
+    const headers = this.getAuthHeaders();
 
     const response = await fetch(`${baseURL}${API.tools.compressImage}`, {
       method: "POST",
@@ -762,30 +762,10 @@ export class ApiClient {
     });
 
     if (!response.ok) {
-      let errorMessage = "Image compression failed. Please try again.";
-      try {
-        const errJson = await response.json();
-        if (errJson?.error && typeof errJson.error === "string") {
-          errorMessage = errJson.error;
-        } else if (errJson?.data?.error && typeof errJson.data.error === "string") {
-          errorMessage = errJson.data.error;
-        } else if (typeof errJson?.data === "string") {
-          errorMessage = errJson.data;
-        } else {
-          const messages: string[] = [];
-          const obj = errJson?.data && typeof errJson.data === "object" ? errJson.data : errJson;
-          for (const [key, val] of Object.entries(obj)) {
-            if (Array.isArray(val)) {
-              messages.push(...val.map((v) => String(v)));
-            } else if (typeof val === "string" && key !== "status") {
-              messages.push(val);
-            }
-          }
-          if (messages.length > 0) errorMessage = messages.join(" ");
-        }
-      } catch {
-        errorMessage = response.statusText || errorMessage;
-      }
+      const errorMessage = await extractErrorMessage(
+        response,
+        "Image compression failed. Please try again."
+      );
       throw new Error(errorMessage);
     }
 
