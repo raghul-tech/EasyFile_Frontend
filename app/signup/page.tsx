@@ -18,6 +18,16 @@ export default function SignupPage() {
     }
   }, [isLoggedIn, router]);
 
+  // Clear previous errors when visiting signup page
+  useEffect(() => {
+    clearError();
+    setClientError(null);
+    return () => {
+      clearError();
+      setClientError(null);
+    };
+  }, [clearError]);
+
   // Step state
   const [step, setStep] = useState<SignupStep>("details");
 
@@ -293,7 +303,7 @@ export default function SignupPage() {
                       required
                       autoComplete="new-password"
                       value={password}
-                      onChange={(e) => { setPassword(e.target.value); setClientError(null); }}
+                      onChange={(e) => { setPassword(e.target.value); setClientError(null); clearError(); }}
                       placeholder="At least 6 characters"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-4 pr-11 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                     />
@@ -329,7 +339,7 @@ export default function SignupPage() {
                       required
                       autoComplete="new-password"
                       value={confirmPassword}
-                      onChange={(e) => { setConfirmPassword(e.target.value); setClientError(null); }}
+                      onChange={(e) => { setConfirmPassword(e.target.value); setClientError(null); clearError(); }}
                       placeholder="Re-enter your password"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-4 pr-11 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                     />

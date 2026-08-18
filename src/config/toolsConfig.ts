@@ -80,7 +80,9 @@ export const tools: ToolConfig[] = [
     longDescription:
       "Transform your Excel files (.xls, .xlsx, .csv) into professional PDF documents. Keeps formatting and layout intact.",
     icon: "📊",
-    gradient: "from-green-500 to-emerald-500",
+    svgIconPath:
+      "M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    gradient: "from-emerald-500 to-teal-600",
     acceptedTypes: ".xls,.xlsx,.csv",
     acceptedLabel: "Excel files (.xls, .xlsx, .csv)",
     processFn: excelToPdf,

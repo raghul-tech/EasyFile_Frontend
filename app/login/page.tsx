@@ -19,6 +19,14 @@ export default function LoginPage() {
     }
   }, [isLoggedIn, router]);
 
+  // Clear previous errors when visiting login page
+  useEffect(() => {
+    clearError();
+    return () => {
+      clearError();
+    };
+  }, [clearError]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const success = await login(email, password);

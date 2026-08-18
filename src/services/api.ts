@@ -52,7 +52,7 @@ const API = {
     compressPdf: "/filetools/compress-pdf",
 
     /** POST multipart/form-data — convert Excel/CSV to PDF */
-    excelToPdf: "/api/tools/excel-to-pdf",
+    excelToPdf: "/filetools/excel-to-pdf",
 
     /** POST multipart/form-data — resize an image */
     resizeImage: "/filetools/resize-img",
