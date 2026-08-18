@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import {
   loginUser as apiLogin,
   loginWithGoogle as apiGoogleLogin,
@@ -59,9 +60,15 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 // Provider
 // ---------------------------------------------------------------------------
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Automatically clear any authentication error when navigating between pages
+  useEffect(() => {
+    setError(null);
+  }, [pathname]);
 
   // Read stored user session and validate token inside useEffect (post-hydration)
   useEffect(() => {
