@@ -58,7 +58,6 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    // Basic Validation
     if (!username.trim()) {
       setErrorMsg("Username is required.");
       return;
@@ -99,7 +98,6 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
       const res = await updateUser(payload);
       if (res.success) {
         setSuccessMsg("Account details updated successfully.");
-        // Clear passwords
         setOldPassword("");
         setNewPassword("");
         setConfirmPassword("");
@@ -132,7 +130,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
               Account Settings
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Manage your profile and security credentials
+              Manage your profile and security
             </p>
           </div>
           <button
@@ -148,51 +146,84 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto px-6 py-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="flex-1 overflow-y-auto">
+          <form onSubmit={handleSubmit}>
             
-            {/* Profile Avatar Card */}
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50/80 border border-slate-100">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xl font-bold text-white shadow-sm shadow-indigo-100">
+            {/* ── Profile Hero Section ────────────────────────────────── */}
+            <div className="flex flex-col items-center px-6 pt-8 pb-6 bg-gradient-to-b from-slate-50 to-white">
+              {/* Large Avatar */}
+              <span className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-3xl font-bold text-white shadow-lg shadow-indigo-200/50 ring-4 ring-white">
                 {user.avatar}
               </span>
-              <div>
-                <h3 className="font-semibold text-slate-900 leading-tight">
-                  {fullName || user.name}
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">{user.email}</p>
-                <div className="mt-1.5 flex gap-1.5 flex-wrap">
-                  <span className="inline-flex items-center rounded-md bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
-                    Role: {typeof user.user_role === "object" && user.user_role ? user.user_role.identity : String(user.user_role || "User")}
+
+              {/* Name */}
+              <h3 className="mt-4 text-lg font-bold text-slate-900 leading-tight text-center">
+                {fullName || user.name}
+              </h3>
+
+              {/* Email */}
+              <p className="mt-0.5 text-sm text-slate-500">{user.email}</p>
+
+              {/* Badges row */}
+              <div className="mt-3 flex items-center gap-2 flex-wrap justify-center">
+                {/* Auth Provider badge */}
+                {isGoogleUser ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80">
+                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Google
                   </span>
-                  <span className="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
-                    Auth: {isGoogleUser ? "Google" : "Email"}
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80">
+                    <svg className="h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Email
                   </span>
-                </div>
+                )}
+
+                {/* Verified badge */}
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+                  <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  Verified
+                </span>
+
+                {/* Role badge */}
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/80">
+                  {typeof user.user_role === "object" && user.user_role ? user.user_role.identity : String(user.user_role || "User")}
+                </span>
               </div>
             </div>
 
-            {/* Notification messages */}
-            {errorMsg && (
-              <div className="rounded-lg bg-rose-50 p-3 border border-rose-200/50 flex items-start gap-2">
-                <svg className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <span className="text-xs font-medium text-rose-800">{errorMsg}</span>
-              </div>
-            )}
+            {/* ── Notification messages ──────────────────────────────── */}
+            <div className="px-6">
+              {errorMsg && (
+                <div className="mt-4 rounded-lg bg-rose-50 p-3 border border-rose-200/50 flex items-start gap-2">
+                  <svg className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span className="text-xs font-medium text-rose-800">{errorMsg}</span>
+                </div>
+              )}
 
-            {successMsg && (
-              <div className="rounded-lg bg-emerald-50 p-3 border border-emerald-200/50 flex items-start gap-2">
-                <svg className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span className="text-xs font-medium text-emerald-800">{successMsg}</span>
-              </div>
-            )}
+              {successMsg && (
+                <div className="mt-4 rounded-lg bg-emerald-50 p-3 border border-emerald-200/50 flex items-start gap-2">
+                  <svg className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-xs font-medium text-emerald-800">{successMsg}</span>
+                </div>
+              )}
+            </div>
 
-            {/* Basic Info Fields */}
-            <div className="space-y-4">
+            {/* ── Form Fields ───────────────────────────────────────── */}
+            <div className="px-6 pt-6 pb-2 space-y-4">
               <div>
                 <label htmlFor="settings-fullname" className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
                   Full Name
@@ -202,7 +233,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                   id="settings-fullname"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                   placeholder="e.g. John Doe"
                 />
               </div>
@@ -216,7 +247,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                   id="settings-username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                   placeholder="e.g. johndoe"
                 />
               </div>
@@ -230,19 +261,21 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                   id="settings-phone"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                   placeholder="e.g. +1 555-0100"
                 />
               </div>
             </div>
 
-            {/* Password Management */}
-            {!isGoogleUser ? (
-              <div className="border-t border-slate-100 pt-5 space-y-4">
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Change Password
-                </h4>
-                
+            {/* ── Password Fields (non-Google users only) ────────────── */}
+            {!isGoogleUser && (
+              <div className="px-6 pt-4 pb-2 space-y-4">
+                <div className="border-t border-slate-100 pt-5">
+                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                    Change Password
+                  </h4>
+                </div>
+
                 <div>
                   <label htmlFor="settings-old-password" className="block text-xs font-medium text-slate-600">
                     Current Password
@@ -252,7 +285,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                     id="settings-old-password"
                     value={oldPassword}
                     onChange={(e) => setOldPassword(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                     placeholder="••••••••"
                   />
                 </div>
@@ -266,7 +299,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                     id="settings-new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                     placeholder="Min 6 characters"
                   />
                 </div>
@@ -280,29 +313,15 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                     id="settings-confirm-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                    className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
                     placeholder="••••••••"
                   />
                 </div>
               </div>
-            ) : (
-              <div className="border-t border-slate-100 pt-5">
-                <div className="rounded-lg bg-indigo-50/50 p-3.5 border border-indigo-100 flex items-start gap-2.5">
-                  <svg className="h-5 w-5 text-indigo-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div>
-                    <h5 className="text-xs font-semibold text-indigo-900">Google Authentication</h5>
-                    <p className="text-xs text-indigo-700/80 mt-0.5 leading-relaxed">
-                      Your account is managed via Google Sign-In. Password and credential updates should be made in your Google account settings.
-                    </p>
-                  </div>
-                </div>
-              </div>
             )}
 
-            {/* Submit Button */}
-            <div className="border-t border-slate-100 pt-5 flex items-center justify-end gap-3">
+            {/* ── Submit Button ──────────────────────────────────────── */}
+            <div className="px-6 py-5 border-t border-slate-100 mt-4 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
