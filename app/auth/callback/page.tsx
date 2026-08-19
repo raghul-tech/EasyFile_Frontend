@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { googleExchangeUser } from "@/src/services/mockApi";
+import { useAuth } from "@/src/context/AuthContext";
 
 /**
  * Route: /auth/callback
@@ -13,12 +14,13 @@ import { googleExchangeUser } from "@/src/services/mockApi";
  * This page:
  * 1. Reads ?google_id from the query string
  * 2. POSTs it to /access/google/exchange to get a session token
- * 3. Saves user + token to localStorage (AuthContext restores on next render)
+ * 3. Saves user + token via AuthContext (setAuthUser handles localStorage + React state)
  * 4. Redirects to the home page
  */
 function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { setAuthUser } = useAuth();
   const called = useRef(false);
 
   useEffect(() => {
@@ -34,11 +36,8 @@ function AuthCallbackContent() {
 
     googleExchangeUser(googleId).then((result) => {
       if (result.success && result.user) {
-        // Persist using the same keys AuthContext reads on mount
-        localStorage.setItem("easyfile_user", JSON.stringify(result.user));
-        if (result.user.token) {
-          localStorage.setItem("easyfile_token", result.user.token);
-        }
+        // Use setAuthUser to update both React state and localStorage
+        setAuthUser(result.user);
         router.replace("/");
       } else {
         router.replace(
@@ -46,7 +45,7 @@ function AuthCallbackContent() {
         );
       }
     });
-  }, [router, searchParams]);
+  }, [router, searchParams, setAuthUser]);
 
   return (
     <div

@@ -9,6 +9,7 @@ import {
   verifyOtp as apiVerifyOtp,
   fetchBaseInfo as apiFetchBaseInfo,
   logoutUser as apiLogoutUser,
+  updateUser as apiUpdateUser,
   type AuthResult,
 } from "@/src/services/mockApi";
 
@@ -24,6 +25,9 @@ export interface User {
   username?: string;
   avatar: string;
   token?: string;
+  phone_number?: string | null;
+  auth_provider?: { id: string; identity: string } | null;
+  user_role?: { id: string; identity: string } | string | null;
 }
 
 interface AuthContextValue {
@@ -46,6 +50,13 @@ interface AuthContextValue {
     confirmPassword: string,
     otp: string
   ) => Promise<boolean>;
+  updateUser: (payload: {
+    username: string;
+    full_name: string;
+    phone_number: string;
+    old_password?: string;
+    new_password?: string;
+  }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   clearError: () => void;
   setAuthUser: (userData: User) => void;
@@ -242,6 +253,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const updateUser = useCallback(
+    async (payload: {
+      username: string;
+      full_name: string;
+      phone_number: string;
+      old_password?: string;
+      new_password?: string;
+    }): Promise<{ success: boolean; error?: string }> => {
+      if (!user || !user.uuid) {
+        return { success: false, error: "User is not logged in" };
+      }
+      setIsLoading(true);
+      setError(null);
+      try {
+        const result = await apiUpdateUser(user.uuid, payload);
+        if (result.success) {
+          const baseInfoResult = await apiFetchBaseInfo();
+          setIsLoading(false);
+          if (baseInfoResult.success && baseInfoResult.user) {
+            const freshUser = { ...baseInfoResult.user };
+            if (!freshUser.token && user.token) {
+              freshUser.token = user.token;
+            }
+            saveAuthSession(freshUser);
+            return { success: true };
+          }
+          const errMsg = baseInfoResult.error || "Settings updated, but failed to fetch latest user info.";
+          setError(errMsg);
+          return { success: false, error: errMsg };
+        }
+        setIsLoading(false);
+        const errMsg = result.error || "Failed to update user details.";
+        setError(errMsg);
+        return { success: false, error: errMsg };
+      } catch (err: any) {
+        setIsLoading(false);
+        const errMsg = err.message || "Failed to update user details.";
+        setError(errMsg);
+        return { success: false, error: errMsg };
+      }
+    },
+    [user]
+  );
+
   const logout = useCallback(async () => {
     try {
       await apiLogoutUser();
@@ -272,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         googleLogin,
         sendOtp,
         verifyOtp,
+        updateUser,
         logout,
         clearError,
         setAuthUser,

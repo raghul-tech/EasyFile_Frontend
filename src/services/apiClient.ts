@@ -10,7 +10,6 @@ export interface BaseApiResponse<T = any> {
   action_code?: string;
 }
 
-// User data payload returned on successful login/signup verification
 export interface BackendUserData {
   id: number;
   uuid: string;
@@ -18,7 +17,20 @@ export interface BackendUserData {
   email: string;
   full_name: string;
   username: string;
-  user_role?: string;
+  user_role?: {
+    id: string;
+    identity: string;
+  } | string;
+  auth_provider?: {
+    id: string;
+    identity: string;
+  } | null;
+  phone_number?: string | null;
+  email_verified?: boolean;
+  email_verified_at?: string;
+  last_login?: string;
+  is_active?: boolean;
+  is_deleted?: boolean;
 }
 
 export interface GoogleLoginResponse {
@@ -362,6 +374,22 @@ export class ApiClient {
   /** POST /access/logout */
   public async logout(): Promise<any> {
     return this.handleResponse(this.client.post(API.auth.logout));
+  }
+
+  /** PATCH /access/user/update/{uuid}/ */
+  public async updateUser(
+    uuid: string,
+    payload: {
+      username: string;
+      full_name: string;
+      phone_number: string;
+      old_password?: string;
+      new_password?: string;
+    }
+  ): Promise<BackendUserData> {
+    return this.handleResponse<BackendUserData>(
+      this.client.patch(`/access/user/update/${uuid}/`, payload)
+    );
   }
 
   // ---------------------------------------------------------------------------
