@@ -65,6 +65,9 @@ function mapBackendUser(data: BackendUserData) {
     username: data.username,
     token: data.token,
     avatar: (data.full_name || data.email).charAt(0).toUpperCase(),
+    phone_number: data.phone_number,
+    auth_provider: data.auth_provider,
+    user_role: data.user_role,
   };
 }
 
@@ -384,6 +387,34 @@ export async function fetchBaseInfo(): Promise<AuthResult> {
     return {
       success: false,
       error: err.message || "Session expired. Please log in again.",
+    };
+  }
+}
+
+/**
+ * PATCH /access/user/update/{uuid}/
+ * Update user profile details.
+ */
+export async function updateUser(
+  uuid: string,
+  payload: {
+    username: string;
+    full_name: string;
+    phone_number: string;
+    old_password?: string;
+    new_password?: string;
+  }
+): Promise<AuthResult> {
+  try {
+    const data = await apiClient.updateUser(uuid, payload);
+    return {
+      success: true,
+      user: mapBackendUser(data),
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Failed to update user details.",
     };
   }
 }
