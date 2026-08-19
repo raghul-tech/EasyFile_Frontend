@@ -268,15 +268,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
       try {
         const result = await apiUpdateUser(user.uuid, payload);
-        setIsLoading(false);
-        if (result.success && result.user) {
-          const updatedUser = {
-            ...user,
-            ...result.user,
-          };
-          saveAuthSession(updatedUser);
-          return { success: true };
+        if (result.success) {
+          const baseInfoResult = await apiFetchBaseInfo();
+          setIsLoading(false);
+          if (baseInfoResult.success && baseInfoResult.user) {
+            const freshUser = { ...baseInfoResult.user };
+            if (!freshUser.token && user.token) {
+              freshUser.token = user.token;
+            }
+            saveAuthSession(freshUser);
+            return { success: true };
+          }
+          const errMsg = baseInfoResult.error || "Settings updated, but failed to fetch latest user info.";
+          setError(errMsg);
+          return { success: false, error: errMsg };
         }
+        setIsLoading(false);
         const errMsg = result.error || "Failed to update user details.";
         setError(errMsg);
         return { success: false, error: errMsg };
