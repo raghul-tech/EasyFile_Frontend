@@ -1,17 +1,32 @@
 "use client";
 
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, Suspense, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/src/context/AuthContext";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, googleLogin, isLoggedIn, isLoading, error, clearError } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [urlError, setUrlError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const errParam = searchParams.get("error");
+    if (errParam) {
+      if (errParam === "missing_google_id") {
+        setUrlError("Google sign-in was interrupted. Please try again.");
+      } else if (errParam === "user_exists") {
+        setUrlError("An account with this email already exists. Please sign in with your email and password.");
+      } else {
+        setUrlError(errParam);
+      }
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -29,6 +44,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setUrlError(null);
     const success = await login(email, password);
     if (success) {
       router.replace("/");
@@ -36,11 +52,14 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
+    setUrlError(null);
     const success = await googleLogin();
     if (success) {
       router.replace("/");
     }
   };
+
+  const displayError = urlError || error;
 
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
@@ -107,12 +126,12 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Error message */}
-            {error && (
+            {displayError && (
               <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                {error}
+                {displayError}
               </div>
             )}
 
@@ -127,7 +146,7 @@ export default function LoginPage() {
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); clearError(); }}
+                onChange={(e) => { setEmail(e.target.value); clearError(); setUrlError(null); }}
                 placeholder="you@example.com"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
               />
@@ -145,7 +164,7 @@ export default function LoginPage() {
                   required
                   autoComplete="current-password"
                   value={password}
-                  onChange={(e) => { setPassword(e.target.value); clearError(); }}
+                  onChange={(e) => { setPassword(e.target.value); clearError(); setUrlError(null); }}
                   placeholder="••••••••"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-4 pr-11 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                 />
@@ -200,5 +219,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-slate-400">Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
