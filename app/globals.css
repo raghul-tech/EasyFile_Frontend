@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* ============================================================
    EasyFile — Global Theme Configuration (Tailwind CSS v4)
