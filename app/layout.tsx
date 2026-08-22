@@ -34,9 +34,16 @@ export const metadata: Metadata = {
     "online file converter",
   ],
   icons: {
-    icon: [{ url: "/icon32.png", type: "image/png" }],
-    shortcut: "/icon32.png",
-    apple: "/icon32.png",
+    icon: [
+      { url: "/icon.png", sizes: "any" },
+      { url: "/icon.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icon.png",
+    apple: [
+      { url: "/icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -44,9 +51,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full`}>
       <head>
-        <link rel="icon" href="/icon32.png" type="image/png" />
-        <link rel="shortcut icon" href="/icon32.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/icon32.png" />
+        <link rel="icon" href="/icon.png" sizes="any" />
+        <link rel="icon" href="/icon.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
+        <link rel="shortcut icon" href="/icon.png" />
+        <link rel="apple-touch-icon" href="/icon.png" sizes="180x180" />
       </head>
       <body className="flex min-h-full flex-col bg-white text-slate-900 antialiased">
         <AuthProvider>
