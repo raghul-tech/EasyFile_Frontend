@@ -1,8 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { tools } from "@/src/config/toolsConfig";
+import { useAuth } from "@/src/context/AuthContext";
 
 export default function Footer() {
+  const { isLoggedIn } = useAuth();
   return (
     <footer className="border-t border-slate-200/60 bg-slate-50">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -93,22 +97,26 @@ export default function Footer() {
               Account & Legal
             </h3>
             <ul className="mt-3 space-y-2">
-              <li>
-                <Link
-                  href="/login"
-                  className="text-xs sm:text-sm text-slate-500 transition-colors hover:text-indigo-600"
-                >
-                  Login
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/signup"
-                  className="text-xs sm:text-sm text-slate-500 transition-colors hover:text-indigo-600"
-                >
-                  Sign Up
-                </Link>
-              </li>
+              {!isLoggedIn && (
+                <>
+                  <li>
+                    <Link
+                      href="/login"
+                      className="text-xs sm:text-sm text-slate-500 transition-colors hover:text-indigo-600"
+                    >
+                      Login
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/signup"
+                      className="text-xs sm:text-sm text-slate-500 transition-colors hover:text-indigo-600"
+                    >
+                      Sign Up
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link
                   href="/privacy"
