@@ -10,6 +10,7 @@ import {
   fetchBaseInfo as apiFetchBaseInfo,
   logoutUser as apiLogoutUser,
   updateUser as apiUpdateUser,
+  deleteUserAccount as apiDeleteUser,
   type AuthResult,
 } from "@/src/services/mockApi";
 
@@ -58,6 +59,7 @@ interface AuthContextValue {
     new_password?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
+  deleteAccount: () => Promise<{ success: boolean; error?: string }>;
   clearError: () => void;
   setAuthUser: (userData: User) => void;
 }
@@ -308,6 +310,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const deleteAccount = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const result = await apiDeleteUser();
+      if (result.success) {
+        clearAuthSession();
+        setError(null);
+        return { success: true };
+      }
+      return { success: false, error: result.error || "Failed to delete account." };
+    } catch (err: any) {
+      return { success: false, error: err.message || "An unexpected error occurred." };
+    }
+  }, []);
+
   const clearError = useCallback(() => {
     setError(null);
   }, []);
@@ -329,6 +345,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verifyOtp,
         updateUser,
         logout,
+        deleteAccount,
         clearError,
         setAuthUser,
       }}

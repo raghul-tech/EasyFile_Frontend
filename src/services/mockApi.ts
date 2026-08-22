@@ -432,6 +432,22 @@ export async function logoutUser(): Promise<void> {
 }
 
 /**
+ * DELETE /access/user/delete
+ * Permanently delete the user's account.
+ */
+export async function deleteUserAccount(): Promise<{ success: boolean; error?: string }> {
+  try {
+    await apiClient.deleteUser();
+    return { success: true };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Failed to delete account. Please try again.",
+    };
+  }
+}
+
+/**
  * GET /filetools/convert-img/
  * Fetch dynamic list of target extensions supported by backend.
  */

@@ -376,6 +376,11 @@ export class ApiClient {
     return this.handleResponse(this.client.post(API.auth.logout));
   }
 
+  /** DELETE /access/user/delete */
+  public async deleteUser(): Promise<any> {
+    return this.handleResponse(this.client.delete(API.auth.deleteUser));
+  }
+
   /** PATCH /access/user/update/{uuid}/ */
   public async updateUser(
     uuid: string,

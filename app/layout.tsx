@@ -34,15 +34,20 @@ export const metadata: Metadata = {
     "online file converter",
   ],
   icons: {
-    icon: "/icon.png",
-    shortcut: "/icon.png",
-    apple: "/icon.png",
+    icon: [{ url: "/icon32.png", type: "image/png" }],
+    shortcut: "/icon32.png",
+    apple: "/icon32.png",
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full`}>
+      <head>
+        <link rel="icon" href="/icon32.png" type="image/png" />
+        <link rel="shortcut icon" href="/icon32.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/icon32.png" />
+      </head>
       <body className="flex min-h-full flex-col bg-white text-slate-900 antialiased">
         <AuthProvider>
           <Navbar />
