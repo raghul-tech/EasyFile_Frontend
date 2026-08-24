@@ -356,6 +356,86 @@ export async function verifyOtp(
 }
 
 /**
+ * Real API call to POST /access/forget-password/otp/send
+ */
+export async function sendForgotPasswordOtp(
+  email: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const msg = await apiClient.sendForgotPasswordOtp(email);
+    return {
+      success: true,
+      message:
+        typeof msg === "string"
+          ? msg
+          : "If an account exists with this email, an OTP has been sent.",
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error:
+        err.message ||
+        "Failed to send password reset code. Please try again.",
+    };
+  }
+}
+
+/**
+ * Real API call to POST /access/forget-password/otp/verify
+ */
+export async function verifyForgotPasswordOtp(
+  email: string,
+  otp: string | number
+): Promise<{
+  success: boolean;
+  message?: string;
+  reset_token?: string;
+  error?: string;
+}> {
+  try {
+    const data = await apiClient.verifyForgotPasswordOtp(email, otp);
+    return {
+      success: true,
+      message: data.message || "OTP verified successfully",
+      reset_token: data.reset_token,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Invalid or expired OTP verification code.",
+    };
+  }
+}
+
+/**
+ * Real API call to POST /access/forget-password/reset
+ */
+export async function resetForgotPassword(
+  email: string,
+  resetToken: string,
+  newPassword: string,
+  confirmPassword: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const data = await apiClient.resetPassword({
+      email,
+      reset_token: resetToken,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    });
+    return {
+      success: true,
+      message: data.message || "Password reset successfully",
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message || "Failed to reset password. Please try again.",
+    };
+  }
+}
+
+/**
  * POST /access/google/exchange
  * Call this on the /auth/callback page with the `google_id` query param.
  * The backend redirects to: http://localhost:3000/auth/callback?google_id=<id>
