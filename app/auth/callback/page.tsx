@@ -28,6 +28,12 @@ function AuthCallbackContent() {
     called.current = true;
 
     const googleId = searchParams.get("google_id");
+    const errorParam = searchParams.get("error") || searchParams.get("error_description");
+
+    if (errorParam) {
+      router.replace(`/login?error=${encodeURIComponent(errorParam)}`);
+      return;
+    }
 
     if (!googleId) {
       router.replace("/login?error=missing_google_id");

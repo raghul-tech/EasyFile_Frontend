@@ -42,6 +42,9 @@ const API = {
 
     /** POST — logout user session */
     logout: "/access/logout",
+
+    /** DELETE — permanently delete user account */
+    deleteUser: "/access/user/delete",
   },
 
   // ---------------------------------------------------------------------------
