@@ -37,6 +37,15 @@ export interface GoogleLoginResponse {
   url: string;
 }
 
+export interface VerifyForgotPasswordResponse {
+  message: string;
+  reset_token: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
+}
+
 export interface TargetExtensionItem {
   id: string;
   identity: string;
@@ -368,6 +377,39 @@ export class ApiClient {
         confirm_password: confirmPassword,
         otp: numericOtp,
       })
+    );
+  }
+
+  /** POST /access/forget-password/otp/send */
+  public async sendForgotPasswordOtp(email: string): Promise<string> {
+    return this.handleResponse<string>(
+      this.client.post(API.auth.forgetPasswordOtpSend, { email })
+    );
+  }
+
+  /** POST /access/forget-password/otp/verify */
+  public async verifyForgotPasswordOtp(
+    email: string,
+    otp: string | number
+  ): Promise<VerifyForgotPasswordResponse> {
+    const numericOtp = typeof otp === "string" ? parseInt(otp, 10) : otp;
+    return this.handleResponse<VerifyForgotPasswordResponse>(
+      this.client.post(API.auth.forgetPasswordOtpVerify, {
+        email,
+        otp: numericOtp,
+      })
+    );
+  }
+
+  /** POST /access/forget-password/reset */
+  public async resetPassword(payload: {
+    email: string;
+    reset_token: string;
+    new_password: string;
+    confirm_password: string;
+  }): Promise<ResetPasswordResponse> {
+    return this.handleResponse<ResetPasswordResponse>(
+      this.client.post(API.auth.forgetPasswordReset, payload)
     );
   }
 

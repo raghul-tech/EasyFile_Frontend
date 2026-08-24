@@ -14,8 +14,13 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [resetSuccess, setResetSuccess] = useState(false);
 
   useEffect(() => {
+    const isReset = searchParams.get("reset") === "success";
+    if (isReset) {
+      setResetSuccess(true);
+    }
     const errParam = searchParams.get("error");
     if (errParam) {
       if (errParam === "missing_google_id") {
@@ -66,7 +71,7 @@ function LoginForm() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="mb-8 text-center">
-          <Link href="/" className="inline-block group">
+          {/* <Link href="/" className="inline-block group">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-lg shadow-indigo-100 ring-1 ring-slate-200/80 transition-transform group-hover:scale-105">
               <Image
                 src="/icon.png"
@@ -77,7 +82,7 @@ function LoginForm() {
                 priority
               />
             </div>
-          </Link>
+          </Link> */}
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Welcome back
           </h1>
@@ -125,6 +130,16 @@ function LoginForm() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Password reset success notification */}
+            {resetSuccess && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <svg className="h-4 w-4 flex-shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                Password reset successfully! Please sign in with your new password.
+              </div>
+            )}
+
             {/* Error message */}
             {displayError && (
               <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -207,6 +222,17 @@ function LoginForm() {
                 "Sign In"
               )}
             </button>
+
+            {/* Forgot password link below submit */}
+            <div className="text-center pt-1">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-500 hover:underline"
+                id="forgot-password-link"
+              >
+                Forgot your password?
+              </Link>
+            </div>
           </form>
         </div>
 

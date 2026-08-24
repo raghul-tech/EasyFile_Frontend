@@ -40,6 +40,15 @@ const API = {
     /** POST — verify OTP to complete registration */
     signupOtpVerify: "/access/signup/otp/verify",
 
+    /** POST — send OTP for forgot password flow */
+    forgetPasswordOtpSend: "/access/forget-password/otp/send",
+
+    /** POST — verify OTP for forgot password flow and get reset_token */
+    forgetPasswordOtpVerify: "/access/forget-password/otp/verify",
+
+    /** POST — reset password with reset_token and new password */
+    forgetPasswordReset: "/access/forget-password/reset",
+
     /** POST — logout user session */
     logout: "/access/logout",
 
