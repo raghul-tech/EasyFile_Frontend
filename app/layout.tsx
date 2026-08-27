@@ -33,6 +33,15 @@ export const metadata: Metadata = {
     "free file tools",
     "online file converter",
   ],
+  // ── Google Search Console verification ──────────────────────────────────────
+  // 1. Go to https://search.google.com/search-console
+  // 2. Add https://easy-file.in as a property
+  // 3. Choose "HTML tag" verification → copy the content="..." value
+  // 4. Replace "YOUR_GOOGLE_VERIFICATION_CODE_HERE" with that value
+  // ────────────────────────────────────────────────────────────────────────────
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION_CODE,
+  },
   icons: {
     icon: [
       { url: "/favicon.png", sizes: "any" },
