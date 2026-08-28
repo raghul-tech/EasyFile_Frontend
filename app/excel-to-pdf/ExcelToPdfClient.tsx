@@ -198,6 +198,15 @@ export default function ExcelToPdfClient() {
   const [error, setError] = useState<ConvertError | null>(null);
 
   const handleFileSelect = useCallback((f: File | null) => {
+    if (f && !f.name.toLowerCase().endsWith(".xlsx")) {
+      setFile(null);
+      setResult(null);
+      setError({
+        message: "Only .xlsx files are supported. Please select an Excel workbook (.xlsx).",
+      });
+      setState("error");
+      return;
+    }
     setFile(f);
     setResult(null);
     setError(null);
@@ -206,6 +215,14 @@ export default function ExcelToPdfClient() {
 
   const handleConvert = useCallback(async () => {
     if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      setError({
+        message: "Only .xlsx files are supported. Please select an Excel workbook (.xlsx).",
+      });
+      setState("error");
+      return;
+    }
 
     setState("converting");
     setStatusMessage("Uploading Excel file…");
@@ -251,12 +268,13 @@ export default function ExcelToPdfClient() {
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2}
-              d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              d="M3 10h18M3 14h18M10 3v18M6 3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3z"
             />
           </svg>
         </div>
@@ -264,7 +282,7 @@ export default function ExcelToPdfClient() {
           Excel to PDF
         </h1>
         <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-500">
-          Transform your Excel spreadsheets (.xlsx, .xls, .csv) into clean,
+          Transform your Excel spreadsheets (.xlsx) into clean,
           professional PDF documents instantly.
         </p>
       </div>
@@ -278,8 +296,8 @@ export default function ExcelToPdfClient() {
           <>
             {/* ── Step 1: Upload Zone ── */}
             <UploadZone
-              acceptedTypes=".xlsx,.xls,.csv"
-              acceptedLabel="Excel / CSV spreadsheets (.xlsx, .xls, .csv)"
+              acceptedTypes=".xlsx"
+              acceptedLabel="Excel spreadsheets (.xlsx)"
               file={file}
               onFileSelect={handleFileSelect}
               disabled={state === "converting"}
@@ -325,10 +343,9 @@ export default function ExcelToPdfClient() {
                     className={`
                       relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-6 py-3.5 text-sm font-semibold
                       text-white shadow-md transition-all duration-200
-                      ${
-                        state === "converting"
-                          ? "bg-emerald-400 cursor-not-allowed"
-                          : "bg-gradient-to-r from-emerald-500 to-teal-600 hover:shadow-lg hover:shadow-emerald-200 hover:brightness-110 active:scale-[0.98]"
+                      ${state === "converting"
+                        ? "bg-emerald-400 cursor-not-allowed"
+                        : "bg-gradient-to-r from-emerald-500 to-teal-600 hover:shadow-lg hover:shadow-emerald-200 hover:brightness-110 active:scale-[0.98]"
                       }
                     `}
                   >
@@ -403,7 +420,7 @@ export default function ExcelToPdfClient() {
               How Excel to PDF Conversion Works
             </p>
             <ol className="mt-1.5 list-inside list-decimal space-y-1 text-sm text-slate-500">
-              <li>Upload your Excel sheet (.xlsx, .xls, or .csv).</li>
+              <li>Upload your Excel sheet (.xlsx).</li>
               <li>
                 Our backend worker processes the workbook, preserving sheets,
                 tables, and cell alignments.
@@ -412,9 +429,11 @@ export default function ExcelToPdfClient() {
                 Download your perfectly formatted PDF document instantly.
               </li>
             </ol>
-            <p className="mt-3 text-xs text-slate-400">
-              🔒 Privacy first: Your spreadsheets are processed securely and
-              never stored on our servers.
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
+              <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Privacy first: Your spreadsheets are processed securely and never stored on our servers.
             </p>
           </div>
         </div>

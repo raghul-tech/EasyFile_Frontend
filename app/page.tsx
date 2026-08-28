@@ -102,24 +102,29 @@ export default function Home() {
                 step: "1",
                 title: "Upload",
                 desc: "Drag & drop your file or click to browse. We support all common file formats.",
-                icon: "📤",
+                gradient: "from-indigo-500 to-violet-600",
+                svgPath: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12",
               },
               {
                 step: "2",
                 title: "Process",
                 desc: "Click the process button and wait a few seconds. We handle the rest.",
-                icon: "⚡",
+                gradient: "from-emerald-500 to-teal-600",
+                svgPath: "M13 10V3L4 14h7v7l9-11h-7z",
               },
               {
                 step: "3",
                 title: "Download",
                 desc: "Your processed file is ready to download. No signup, no watermarks.",
-                icon: "📥",
+                gradient: "from-blue-500 to-cyan-500",
+                svgPath: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4",
               },
             ].map((item) => (
               <div key={item.step} className="text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm ring-1 ring-slate-200/50">
-                  {item.icon}
+                <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${item.gradient} shadow-md`}>
+                  <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={item.svgPath} />
+                  </svg>
                 </div>
                 <div className="mb-1 text-xs font-bold uppercase tracking-wider text-indigo-500">
                   Step {item.step}

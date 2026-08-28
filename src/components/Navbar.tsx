@@ -55,15 +55,11 @@ export default function Navbar() {
                   }`}
                 id={`nav-tool-${tool.slug}`}
               >
-                {tool.svgIconPath ? (
-                  <span className={`flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
-                    <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
-                    </svg>
-                  </span>
-                ) : (
-                  <span className="text-sm">{tool.icon}</span>
-                )}
+                <span className={`flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
+                  <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+                  </svg>
+                </span>
                 <span>{tool.name}</span>
               </Link>
             );
@@ -154,15 +150,11 @@ export default function Navbar() {
                 : "text-slate-600 hover:bg-slate-200/70"
                 }`}
             >
-              {tool.svgIconPath ? (
-                <span className={`flex h-4 w-4 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
-                  <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={tool.svgIconPath} />
-                  </svg>
-                </span>
-              ) : (
-                <span>{tool.icon}</span>
-              )}
+              <span className={`flex h-4 w-4 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
+                <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={tool.svgIconPath} />
+                </svg>
+              </span>
               <span>{tool.name}</span>
             </Link>
           );
@@ -190,15 +182,11 @@ export default function Navbar() {
                       : "text-slate-600 hover:bg-slate-50"
                       }`}
                   >
-                    {tool.svgIconPath ? (
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
-                        <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
-                        </svg>
-                      </span>
-                    ) : (
-                      <span className="text-sm shrink-0">{tool.icon}</span>
-                    )}
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
+                      <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+                      </svg>
+                    </span>
                     <span className="truncate">{tool.name}</span>
                   </Link>
                 );

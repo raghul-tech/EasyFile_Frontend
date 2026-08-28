@@ -122,8 +122,18 @@ export default function UploadZone({
               </svg>
             </div>
           ) : (
-            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100/90 text-3xl shadow-sm">
-              {file.name.match(/\.(xlsx?|csv)$/i) ? "📊" : "📎"}
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100/90 shadow-sm">
+              {file.name.match(/\.xlsx$/i) ? (
+                /* Spreadsheet / table icon */
+                <svg className="h-7 w-7 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M3 14h18M10 3v18M6 3h12a3 3 0 013 3v12a3 3 0 01-3 3H6a3 3 0 01-3-3V6a3 3 0 013-3z" />
+                </svg>
+              ) : (
+                /* Generic attachment / paperclip icon */
+                <svg className="h-7 w-7 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+              )}
             </div>
           )}
 

@@ -21,13 +21,9 @@ export default function ToolCard({ tool }: ToolCardProps) {
       <div
         className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${tool.gradient} shadow-sm transition-transform duration-300 group-hover:scale-110`}
       >
-        {tool.svgIconPath ? (
-          <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
-          </svg>
-        ) : (
-          <span className="text-2xl drop-shadow-sm">{tool.icon}</span>
-        )}
+        <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+        </svg>
       </div>
 
       {/* Content */}

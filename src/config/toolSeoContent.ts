@@ -89,16 +89,16 @@ export const toolSeoContent: Record<string, ToolSeoEntry> = {
 
   "excel-to-pdf": {
     summary:
-      "EasyFile converts your Excel spreadsheets to PDF in seconds, preserving your column layout, fonts, and cell formatting without requiring Microsoft Office or a subscription. It's useful for sharing financial reports, data exports, and invoices in a format anyone can open. Upload an .xlsx, .xls, or .csv file and get a clean, print-ready PDF immediately.",
+      "EasyFile converts your Excel spreadsheets to PDF in seconds, preserving your column layout, fonts, and cell formatting without requiring Microsoft Office or a subscription. It's useful for sharing financial reports, data exports, and invoices in a format anyone can open. Upload an .xlsx file and get a clean, print-ready PDF immediately.",
     steps: [
-      "Upload your Excel file (.xlsx, .xls) or CSV by dragging it to the drop zone or clicking to browse your device.",
+      "Upload your Excel file (.xlsx) by dragging it to the drop zone or clicking to browse your device.",
       "EasyFile processes the spreadsheet server-side, converting each sheet to a properly formatted PDF page.",
       "Download the finished PDF — your layout, borders, and data are preserved as closely as possible.",
     ],
     faqs: [
       {
         q: "Which Excel file formats are supported?",
-        a: ".xlsx, .xls, and .csv files are all accepted.",
+        a: ".xlsx files are supported.",
       },
       {
         q: "Is Excel to PDF conversion free?",
