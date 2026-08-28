@@ -286,9 +286,9 @@ export default function SignupPage() {
                     placeholder="you@example.com"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                   />
-                  <p className="mt-1.5 text-xs text-slate-400">
+                  {/* <p className="mt-1.5 text-xs text-slate-400">
                     Try &quot;exists@example.com&quot; to test email exists error
-                  </p>
+                  </p> */}
                 </div>
 
                 {/* Password */}
@@ -409,9 +409,9 @@ export default function SignupPage() {
                     />
                   ))}
                 </div>
-                <p className="mt-3 text-center text-xs text-slate-400">
+                {/* <p className="mt-3 text-center text-xs text-slate-400">
                   Hint: Enter any 4 digits (e.g. 1234). Enter &quot;0000&quot; to test invalid code error.
-                </p>
+                </p> */}
               </div>
 
               {/* Verify Button */}
