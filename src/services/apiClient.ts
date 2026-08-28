@@ -526,6 +526,10 @@ export class ApiClient {
     file: File,
     onProgress?: (status: string) => void
   ): Promise<{ blob: Blob; fileName: string }> {
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      throw new Error("Only .xlsx files are supported for Excel to PDF conversion.");
+    }
+
     const baseURL =
       process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 

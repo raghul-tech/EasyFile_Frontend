@@ -29,7 +29,10 @@ export default function Footer() {
                 Free file utility tools. Compress, convert, and resize your files instantly with high performance and privacy in mind.
               </p>
               <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-indigo-50/80 px-2.5 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200/50">
-                <span>🚀 Built by a Raghul-tech</span>
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                <span>Built by Raghul-tech</span>
               </div>
             </div>
 
@@ -147,7 +150,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="font-medium text-slate-600 hover:text-indigo-600 transition-colors"
             >
-              Raghul
+              Raghul John R
             </a>
             .
           </p>

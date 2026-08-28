@@ -65,9 +65,11 @@ export default function ToolPageLayout({ toolSlug }: ToolPageLayoutProps) {
       {/* Header */}
       <div className="mb-8 text-center">
         <div
-          className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${tool.gradient} text-3xl shadow-lg`}
+          className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${tool.gradient} shadow-lg`}
         >
-          {tool.icon}
+          <svg className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+          </svg>
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           {tool.name}
@@ -124,8 +126,11 @@ export default function ToolPageLayout({ toolSlug }: ToolPageLayoutProps) {
               <li>Click the process button to start</li>
               <li>Download your processed file when ready</li>
             </ol>
-            <p className="mt-3 text-xs text-slate-400">
-              🔒 Files are processed securely and never stored. No account required.
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
+              <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Files are processed securely and never stored. No account required.
             </p>
           </div>
         </div>

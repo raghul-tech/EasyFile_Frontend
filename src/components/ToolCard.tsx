@@ -9,38 +9,53 @@ export default function ToolCard({ tool }: ToolCardProps) {
   return (
     <Link
       href={`/${tool.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/50"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-indigo-300/80 hover:shadow-xl hover:shadow-indigo-100/40"
       id={`tool-card-${tool.slug}`}
     >
-      {/* Gradient accent bar */}
+      {/* Top subtle highlight */}
       <div
-        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tool.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
+        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tool.gradient} opacity-0 transition-opacity duration-200 group-hover:opacity-100`}
       />
 
-      {/* Icon */}
-      <div
-        className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${tool.gradient} shadow-sm transition-transform duration-300 group-hover:scale-110`}
-      >
-        {tool.svgIconPath ? (
-          <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
-          </svg>
-        ) : (
-          <span className="text-2xl drop-shadow-sm">{tool.icon}</span>
-        )}
+      <div>
+        <div className="mb-4 flex items-center justify-between">
+          {/* Icon */}
+          <div
+            className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${tool.gradient} shadow-xs transition-transform duration-200 group-hover:scale-105`}
+          >
+            <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+            </svg>
+          </div>
+
+          {/* Badge */}
+          {tool.badge && (
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors group-hover:bg-indigo-50 group-hover:text-indigo-700">
+              {tool.badge}
+            </span>
+          )}
+        </div>
+
+        {/* Content */}
+        <h3 className="text-base font-semibold text-slate-900 transition-colors group-hover:text-indigo-600">
+          {tool.name}
+        </h3>
+        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-500 line-clamp-2">
+          {tool.description}
+        </p>
       </div>
 
-      {/* Content */}
-      <h3 className="text-lg font-semibold text-slate-900">{tool.name}</h3>
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-500">
-        {tool.description}
-      </p>
-
-      {/* Arrow indicator */}
-      <div className="mt-4 flex items-center gap-1 text-sm font-medium text-indigo-600 opacity-0 transition-all duration-300 group-hover:opacity-100">
-        Use tool
-        <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      {/* Action Footer */}
+      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs font-semibold text-slate-600 group-hover:text-indigo-600">
+        <span>Open tool</span>
+        <svg
+          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
         </svg>
       </div>
     </Link>

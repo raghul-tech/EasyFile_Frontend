@@ -1,9 +1,107 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/context/AuthContext";
+
+// ── Country Code Types & Fallback Data ────────────────────────────────────────
+interface CountryCode {
+  name: string;
+  code: string;    // ISO 3166-1 alpha-2 (e.g. "US")
+  dialCode: string; // e.g. "+1"
+  flag: string;     // emoji flag
+}
+
+// Static fallback — comprehensive list of common countries
+const FALLBACK_COUNTRIES: CountryCode[] = [
+  { name: "India", code: "IN", dialCode: "+91", flag: "🇮🇳" },
+  { name: "United States", code: "US", dialCode: "+1", flag: "🇺🇸" },
+  { name: "United Kingdom", code: "GB", dialCode: "+44", flag: "🇬🇧" },
+  { name: "Canada", code: "CA", dialCode: "+1", flag: "🇨🇦" },
+  { name: "Australia", code: "AU", dialCode: "+61", flag: "🇦🇺" },
+  { name: "Germany", code: "DE", dialCode: "+49", flag: "🇩🇪" },
+  { name: "France", code: "FR", dialCode: "+33", flag: "🇫🇷" },
+  { name: "Japan", code: "JP", dialCode: "+81", flag: "🇯🇵" },
+  { name: "China", code: "CN", dialCode: "+86", flag: "🇨🇳" },
+  { name: "Brazil", code: "BR", dialCode: "+55", flag: "🇧🇷" },
+  { name: "South Korea", code: "KR", dialCode: "+82", flag: "🇰🇷" },
+  { name: "Italy", code: "IT", dialCode: "+39", flag: "🇮🇹" },
+  { name: "Spain", code: "ES", dialCode: "+34", flag: "🇪🇸" },
+  { name: "Mexico", code: "MX", dialCode: "+52", flag: "🇲🇽" },
+  { name: "Russia", code: "RU", dialCode: "+7", flag: "🇷🇺" },
+  { name: "South Africa", code: "ZA", dialCode: "+27", flag: "🇿🇦" },
+  { name: "Nigeria", code: "NG", dialCode: "+234", flag: "🇳🇬" },
+  { name: "United Arab Emirates", code: "AE", dialCode: "+971", flag: "🇦🇪" },
+  { name: "Saudi Arabia", code: "SA", dialCode: "+966", flag: "🇸🇦" },
+  { name: "Singapore", code: "SG", dialCode: "+65", flag: "🇸🇬" },
+  { name: "Malaysia", code: "MY", dialCode: "+60", flag: "🇲🇾" },
+  { name: "Indonesia", code: "ID", dialCode: "+62", flag: "🇮🇩" },
+  { name: "Thailand", code: "TH", dialCode: "+66", flag: "🇹🇭" },
+  { name: "Philippines", code: "PH", dialCode: "+63", flag: "🇵🇭" },
+  { name: "Pakistan", code: "PK", dialCode: "+92", flag: "🇵🇰" },
+  { name: "Bangladesh", code: "BD", dialCode: "+880", flag: "🇧🇩" },
+  { name: "Sri Lanka", code: "LK", dialCode: "+94", flag: "🇱🇰" },
+  { name: "Nepal", code: "NP", dialCode: "+977", flag: "🇳🇵" },
+  { name: "New Zealand", code: "NZ", dialCode: "+64", flag: "🇳🇿" },
+  { name: "Netherlands", code: "NL", dialCode: "+31", flag: "🇳🇱" },
+  { name: "Sweden", code: "SE", dialCode: "+46", flag: "🇸🇪" },
+  { name: "Switzerland", code: "CH", dialCode: "+41", flag: "🇨🇭" },
+  { name: "Ireland", code: "IE", dialCode: "+353", flag: "🇮🇪" },
+  { name: "Portugal", code: "PT", dialCode: "+351", flag: "🇵🇹" },
+  { name: "Poland", code: "PL", dialCode: "+48", flag: "🇵🇱" },
+  { name: "Turkey", code: "TR", dialCode: "+90", flag: "🇹🇷" },
+  { name: "Egypt", code: "EG", dialCode: "+20", flag: "🇪🇬" },
+  { name: "Kenya", code: "KE", dialCode: "+254", flag: "🇰🇪" },
+  { name: "Argentina", code: "AR", dialCode: "+54", flag: "🇦🇷" },
+  { name: "Colombia", code: "CO", dialCode: "+57", flag: "🇨🇴" },
+  { name: "Chile", code: "CL", dialCode: "+56", flag: "🇨🇱" },
+  { name: "Israel", code: "IL", dialCode: "+972", flag: "🇮🇱" },
+  { name: "Vietnam", code: "VN", dialCode: "+84", flag: "🇻🇳" },
+  { name: "Taiwan", code: "TW", dialCode: "+886", flag: "🇹🇼" },
+  { name: "Hong Kong", code: "HK", dialCode: "+852", flag: "🇭🇰" },
+  { name: "Norway", code: "NO", dialCode: "+47", flag: "🇳🇴" },
+  { name: "Denmark", code: "DK", dialCode: "+45", flag: "🇩🇰" },
+  { name: "Finland", code: "FI", dialCode: "+358", flag: "🇫🇮" },
+  { name: "Belgium", code: "BE", dialCode: "+32", flag: "🇧🇪" },
+  { name: "Austria", code: "AT", dialCode: "+43", flag: "🇦🇹" },
+  { name: "Greece", code: "GR", dialCode: "+30", flag: "🇬🇷" },
+  { name: "Czech Republic", code: "CZ", dialCode: "+420", flag: "🇨🇿" },
+  { name: "Romania", code: "RO", dialCode: "+40", flag: "🇷🇴" },
+  { name: "Ukraine", code: "UA", dialCode: "+380", flag: "🇺🇦" },
+  { name: "Peru", code: "PE", dialCode: "+51", flag: "🇵🇪" },
+  { name: "Qatar", code: "QA", dialCode: "+974", flag: "🇶🇦" },
+  { name: "Kuwait", code: "KW", dialCode: "+965", flag: "🇰🇼" },
+  { name: "Bahrain", code: "BH", dialCode: "+973", flag: "🇧🇭" },
+  { name: "Oman", code: "OM", dialCode: "+968", flag: "🇴🇲" },
+];
+
+// Convert ISO alpha-2 code to flag emoji
+function isoToFlag(iso: string): string {
+  return [...iso.toUpperCase()]
+    .map((c) => String.fromCodePoint(0x1f1e6 - 65 + c.charCodeAt(0)))
+    .join("");
+}
+
+// Parse a stored phone number like "+911234567890" into { dialCode, localNumber }
+function parsePhoneNumber(
+  phone: string,
+  countries: CountryCode[]
+): { dialCode: string; localNumber: string } {
+  if (!phone || !phone.startsWith("+")) {
+    return { dialCode: "+91", localNumber: phone || "" };
+  }
+  // Try matching longest dial codes first (e.g. +880 before +8)
+  const sorted = [...countries].sort(
+    (a, b) => b.dialCode.length - a.dialCode.length
+  );
+  for (const c of sorted) {
+    if (phone.startsWith(c.dialCode)) {
+      return { dialCode: c.dialCode, localNumber: phone.slice(c.dialCode.length) };
+    }
+  }
+  return { dialCode: "+91", localNumber: phone };
+}
 
 interface UserSettingsDrawerProps {
   isOpen: boolean;
@@ -16,7 +114,8 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
   
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [localPhone, setLocalPhone] = useState("");
+  const [selectedDialCode, setSelectedDialCode] = useState("+91");
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,19 +127,89 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // Country codes state
+  const [countries, setCountries] = useState<CountryCode[]>(FALLBACK_COUNTRIES);
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+  const countryDropdownRef = useRef<HTMLDivElement>(null);
+  const countrySearchRef = useRef<HTMLInputElement>(null);
+
+  // Fetch country codes from CountriesNow API (with fallback)
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchCountries() {
+      try {
+        const res = await fetch(
+          "https://countriesnow.space/api/v0.1/countries/codes"
+        );
+        if (!res.ok) throw new Error("API error");
+        const json = await res.json();
+        if (json.error || !json.data) throw new Error("API returned error");
+        const parsed: CountryCode[] = json.data
+          .filter(
+            (c: any) =>
+              c.dial_code &&
+              c.code &&
+              c.name
+          )
+          .map((c: any) => ({
+            name: c.name,
+            code: c.code,
+            dialCode: c.dial_code.replace(/\s/g, ""), // remove spaces like "+1 684" → "+1684"
+            flag: isoToFlag(c.code),
+          }))
+          .sort((a: CountryCode, b: CountryCode) =>
+            a.name.localeCompare(b.name)
+          );
+        if (!cancelled && parsed.length > 0) {
+          setCountries(parsed);
+        }
+      } catch {
+        // Use fallback — already set as default
+      }
+    }
+    fetchCountries();
+    return () => { cancelled = true; };
+  }, []);
+
   // Sync state when drawer opens or user details load
   useEffect(() => {
     if (isOpen && user) {
       setUsername(user.username || "");
       setFullName(user.name || "");
-      setPhoneNumber(user.phone_number || "");
+      // Parse existing phone number into dial code + local number
+      const { dialCode, localNumber } = parsePhoneNumber(
+        user.phone_number || "",
+        countries
+      );
+      setSelectedDialCode(dialCode);
+      setLocalPhone(localNumber);
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setErrorMsg(null);
       setSuccessMsg(null);
     }
-  }, [isOpen, user]);
+  }, [isOpen, user, countries]);
+
+  // Close country dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        countryDropdownRef.current &&
+        !countryDropdownRef.current.contains(e.target as Node)
+      ) {
+        setShowCountryDropdown(false);
+        setCountrySearch("");
+      }
+    }
+    if (showCountryDropdown) {
+      document.addEventListener("mousedown", handleClickOutside);
+      // Focus search input when dropdown opens
+      setTimeout(() => countrySearchRef.current?.focus(), 50);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showCountryDropdown]);
 
   // Handle escape key to close drawer
   useEffect(() => {
@@ -52,6 +221,30 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
+
+  // Filtered countries for search
+  const filteredCountries = useMemo(() => {
+    if (!countrySearch.trim()) return countries;
+    const q = countrySearch.toLowerCase();
+    return countries.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.dialCode.includes(q) ||
+        c.code.toLowerCase().includes(q)
+    );
+  }, [countries, countrySearch]);
+
+  // Currently selected country object
+  const selectedCountry = useMemo(
+    () =>
+      countries.find((c) => c.dialCode === selectedDialCode) || {
+        name: "India",
+        code: "IN",
+        dialCode: "+91",
+        flag: "🇮🇳",
+      },
+    [countries, selectedDialCode]
+  );
 
   if (!isOpen || !user) return null;
 
@@ -89,10 +282,15 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
 
     setIsSubmitting(true);
     try {
+      // Combine dial code + local number into full phone number
+      const fullPhone = localPhone.trim()
+        ? selectedDialCode + localPhone.trim()
+        : "";
+
       const payload: any = {
         username: username.trim(),
         full_name: fullName.trim(),
-        phone_number: phoneNumber.trim(),
+        phone_number: fullPhone,
       };
 
       if (!isGoogleUser && newPassword) {
@@ -261,14 +459,116 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
                 <label htmlFor="settings-phone" className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
                   Phone Number
                 </label>
-                <input
-                  type="tel"
-                  id="settings-phone"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
-                  placeholder="e.g. +1 555-0100"
-                />
+                <div className="mt-1 flex gap-0" ref={countryDropdownRef}>
+                  {/* Country Code Selector */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      id="country-code-selector"
+                      onClick={() => {
+                        setShowCountryDropdown(!showCountryDropdown);
+                        setCountrySearch("");
+                      }}
+                      className="flex items-center gap-1.5 h-full rounded-l-lg border border-r-0 border-slate-200 bg-slate-50 px-2.5 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 min-w-[90px]"
+                      aria-haspopup="listbox"
+                      aria-expanded={showCountryDropdown}
+                    >
+                      <span className="text-base leading-none">{selectedCountry.flag}</span>
+                      <span className="font-medium text-xs text-slate-700">{selectedCountry.dialCode}</span>
+                      <svg className={`h-3.5 w-3.5 text-slate-400 transition-transform ${showCountryDropdown ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+
+                    {/* Country Dropdown */}
+                    {showCountryDropdown && (
+                      <div
+                        className="absolute left-0 top-full mt-1 z-[100] w-72 max-h-64 overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-slate-200 border border-slate-100 animate-in fade-in slide-in-from-top-1 duration-150"
+                        role="listbox"
+                        aria-label="Select country code"
+                      >
+                        {/* Search input */}
+                        <div className="sticky top-0 bg-white p-2 border-b border-slate-100">
+                          <div className="relative">
+                            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                              ref={countrySearchRef}
+                              type="text"
+                              value={countrySearch}
+                              onChange={(e) => setCountrySearch(e.target.value)}
+                              placeholder="Search country..."
+                              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs text-slate-700 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                              id="country-search-input"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Country list */}
+                        <div className="overflow-y-auto max-h-48 py-1">
+                          {filteredCountries.length === 0 ? (
+                            <div className="px-4 py-3 text-xs text-slate-400 text-center">No countries found</div>
+                          ) : (
+                            filteredCountries.map((country) => (
+                              <button
+                                key={country.code}
+                                type="button"
+                                role="option"
+                                aria-selected={country.dialCode === selectedDialCode}
+                                onClick={() => {
+                                  setSelectedDialCode(country.dialCode);
+                                  setShowCountryDropdown(false);
+                                  setCountrySearch("");
+                                }}
+                                className={`w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-indigo-50 transition-colors ${
+                                  country.dialCode === selectedDialCode
+                                    ? "bg-indigo-50 text-indigo-700"
+                                    : "text-slate-700"
+                                }`}
+                              >
+                                <span className="text-base leading-none shrink-0">{country.flag}</span>
+                                <span className="truncate text-xs font-medium flex-1">{country.name}</span>
+                                <span className="text-xs text-slate-400 font-mono shrink-0">{country.dialCode}</span>
+                                {country.dialCode === selectedDialCode && (
+                                  <svg className="h-3.5 w-3.5 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                  </svg>
+                                )}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Phone Number Input */}
+                  <input
+                    type="tel"
+                    id="settings-phone"
+                    value={localPhone}
+                    onChange={(e) => {
+                      // Only allow digits, max 10
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      setLocalPhone(val);
+                    }}
+                    className="block flex-1 min-w-0 rounded-r-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 transition-colors"
+                    placeholder="10 digit number"
+                    maxLength={10}
+                    inputMode="numeric"
+                  />
+                </div>
+                {/* Helper text */}
+                <p className="mt-1 text-[10px] text-slate-400">
+                  {localPhone.trim() ? (
+                    <>
+                      Full number: <span className="font-mono font-medium text-slate-500">{selectedDialCode}{localPhone}</span>
+                    </>
+                  ) : (
+                    "Select country code and enter your phone number"
+                  )}
+                </p>
               </div>
             </div>
 
