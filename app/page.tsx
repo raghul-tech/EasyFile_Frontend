@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeToolsExplorer from "@/src/components/HomeToolsExplorer";
+import DynamicToolCtaButton from "@/src/components/DynamicToolCtaButton";
 
 export default function Home() {
   return (
@@ -236,12 +237,7 @@ export default function Home() {
             >
               Browse All Tools
             </a>
-            <Link
-              href="/compress-pdf"
-              className="rounded-xl border border-indigo-400/40 bg-indigo-800/40 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-indigo-700/50"
-            >
-              Try Compress PDF →
-            </Link>
+            <DynamicToolCtaButton />
           </div>
         </div>
       </section>
