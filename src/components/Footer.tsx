@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { tools } from "@/src/config/toolsConfig";
@@ -7,6 +8,11 @@ import { useAuth } from "@/src/context/AuthContext";
 
 export default function Footer() {
   const { isLoggedIn } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   return (
     <footer className="border-t border-slate-200/60 bg-slate-50">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -100,7 +106,7 @@ export default function Footer() {
               Account & Legal
             </h3>
             <ul className="mt-3 space-y-2">
-              {!isLoggedIn && (
+              {mounted && !isLoggedIn && (
                 <>
                   <li>
                     <Link

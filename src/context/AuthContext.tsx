@@ -77,7 +77,22 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 // ---------------------------------------------------------------------------
 export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [user, setUser] = useState<User | null>(null);
+
+  // Instant synchronous hydration from cookies if present
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const storedToken = getCookie(CookieKeys.USER_TOKEN);
+      const storedUserStr = getCookie(CookieKeys.USER_SESSION);
+      if (storedToken && storedUserStr) {
+        return JSON.parse(storedUserStr);
+      }
+    } catch {
+      // Fallback on JSON parse error
+    }
+    return null;
+  });
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,28 +101,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
   }, [pathname]);
 
-  // Read stored user session and validate token inside useEffect (post-hydration)
+  // Fast background revalidation of token on initial load
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const storedToken = getCookie(CookieKeys.USER_TOKEN);
     const storedUserStr = getCookie(CookieKeys.USER_SESSION);
 
-    // Populate local session state first to make UI interactive instantly
-    if (storedToken && storedUserStr) {
-      try {
-        setUser(JSON.parse(storedUserStr));
-      } catch {
-        // Stale JSON fallback
-      }
-    }
-
     if (!storedToken) {
+      setUser(null);
       setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
+    // If user wasn't set yet (e.g. initial SSR hydration mismatch), set immediately
+    if (!user && storedUserStr) {
+      try {
+        setUser(JSON.parse(storedUserStr));
+      } catch {
+        // Stale JSON
+      }
+    }
+
+    // Background validation: update user profile in background without blocking UI
     apiFetchBaseInfo()
       .then((result) => {
         if (result.success && result.user) {
@@ -122,9 +138,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         // On server connection error, keep local session intact
-      })
-      .finally(() => {
-        setIsLoading(false);
       });
   }, []);
 

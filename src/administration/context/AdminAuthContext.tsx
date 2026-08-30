@@ -28,9 +28,23 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [adminUser, setAdminUser] = useState<AdminUserItem | null>(null);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [adminToken, setAdminToken] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return getCookie(CookieKeys.ADMIN_TOKEN) || getCookie(CookieKeys.USER_TOKEN) || null;
+  });
+
+  const [adminUser, setAdminUser] = useState<AdminUserItem | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const userStr = getCookie(CookieKeys.ADMIN_SESSION) || getCookie(CookieKeys.USER_SESSION);
+      if (userStr) return JSON.parse(userStr);
+    } catch {
+      // Fallback
+    }
+    return null;
+  });
+
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   // Clear errors on route changes
@@ -38,12 +52,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setError(null);
   }, [pathname]);
 
-  // Read stored admin session on mount
+  // Sync stored admin session on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const token = getCookie(CookieKeys.ADMIN_TOKEN);
-    const userStr = getCookie(CookieKeys.ADMIN_SESSION);
+    const token = getCookie(CookieKeys.ADMIN_TOKEN) || getCookie(CookieKeys.USER_TOKEN);
+    const userStr = getCookie(CookieKeys.ADMIN_SESSION) || getCookie(CookieKeys.USER_SESSION);
 
     if (token) {
       setAdminToken(token);
@@ -54,6 +68,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
           // Fallback if bad JSON
         }
       }
+    } else {
+      setAdminToken(null);
+      setAdminUser(null);
     }
     setIsLoading(false);
   }, []);
