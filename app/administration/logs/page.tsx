@@ -20,7 +20,7 @@ import ActivityLogDetailModal from "@/src/administration/components/ActivityLogD
 function LogsDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isLoggedIn, isAdmin, isLoading: authLoading, logout } = useAuth();
+  const { isLoggedIn, isAdmin, logout } = useAuth();
 
   const [meta, setMeta] = useState<ActivityLogTableMeta | null>(null);
   const [logs, setLogs] = useState<ActivityLogItem[]>([]);
@@ -58,12 +58,7 @@ function LogsDashboardContent() {
     }
   }, [searchParams]);
 
-  // Protection Guard: Redirect if not logged in or not Admin
-  useEffect(() => {
-    if (!authLoading && (!isLoggedIn || !isAdmin)) {
-      router.replace("/administration/login");
-    }
-  }, [authLoading, isLoggedIn, isAdmin, router]);
+
 
   // Fetch Table Meta once on load
   useEffect(() => {
@@ -150,19 +145,7 @@ function LogsDashboardContent() {
   const failureCount = meta?.stats?.failed || 0;
   const totalCount = meta?.stats?.total || 0;
 
-  if (authLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-slate-500">
-        <div className="flex items-center gap-3 text-sm">
-          <svg className="h-5 w-5 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          <span>Authenticating Admin Session…</span>
-        </div>
-      </div>
-    );
-  }
+
 
   return (
     <div className="min-h-screen bg-slate-50/50 text-slate-900 pb-16">
