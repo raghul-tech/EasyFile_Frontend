@@ -68,3 +68,9 @@ export interface AdminUserListQueryParams {
   ordering?: string;
   [key: string]: any;
 }
+
+export interface AdminUserDetailResponse {
+  data: AdminUserItem;
+  status: string;
+  action_code: string;
+}

@@ -145,7 +145,7 @@ export default function ActivityLogFilters({
 
         {/* Filter Grid */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-slate-100">
-          {renderFilterSelect("status", "Status", "status", "All Statuses", "activity-filter-status")}
+          {renderFilterSelect("status", "Status", "status", "All Status", "activity-filter-status")}
           {renderFilterSelect("tool_slug", "Tool", "tool_slug", "All Tools", "activity-filter-tool")}
           {renderFilterSelect("file_format", "File Format", "file_format", "All Formats", "activity-filter-format")}
 

@@ -30,7 +30,7 @@ export default function AdminUsersDashboardPage() {
     user_role: "",
     auth_provider: "",
     is_deleted: "",
-    sort_by: "-created",
+    sort_by: "",
   });
 
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);

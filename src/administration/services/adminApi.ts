@@ -14,6 +14,7 @@ import type {
   AdminUserListResponse,
   AdminTableMetaResponse,
   AdminUserListQueryParams,
+  AdminUserDetailResponse,
 } from "../types/admin";
 import type {
   ActivityLogListResponse,
@@ -101,6 +102,16 @@ export async function fetchAdminUserList(
 
 export async function fetchAdminUserListTableMeta(): Promise<AdminTableMetaResponse> {
   return adminGet<AdminTableMetaResponse>(API.admin.userListTableMeta);
+}
+
+/**
+ * Fetch full detail of a single admin user by their UUID.
+ * Endpoint: GET /admin/access/user/detail/{uuid}
+ */
+export async function fetchAdminUserDetail(
+  uuid: string
+): Promise<AdminUserDetailResponse> {
+  return adminGet<AdminUserDetailResponse>(`${API.admin.userDetail}${uuid}`);
 }
 
 // ---------------------------------------------------------------------------

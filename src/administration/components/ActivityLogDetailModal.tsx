@@ -5,16 +5,152 @@
 // =============================================================================
 // Premium slide-over or modal card displaying detailed log properties,
 // file metadata, error tracebacks, and associated user account profiles.
+// Clicking "View User Detail" expands an inline user detail panel fetched
+// from GET /admin/access/user/detail/{uuid} — no page redirect needed.
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { fetchActivityLogDetail } from "../services/adminApi";
+import { fetchActivityLogDetail, fetchAdminUserDetail } from "../services/adminApi";
 import type { ActivityLogDetail } from "../types/activityLog";
+import type { AdminUserItem } from "../types/admin";
 
 interface ActivityLogDetailModalProps {
   logUuid: string | null;
   onClose: () => void;
 }
+
+// ---------------------------------------------------------------------------
+// Inline User Detail Panel
+// ---------------------------------------------------------------------------
+
+function UserDetailPanel({ uuid }: { uuid: string }) {
+  const [user, setUser] = useState<AdminUserItem | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsLoading(true);
+    setError(null);
+    fetchAdminUserDetail(uuid)
+      .then((res) => {
+        if (res?.data) setUser(res.data);
+        else setError("No user data returned.");
+      })
+      .catch((err) => setError(err.message || "Failed to load user details."))
+      .finally(() => setIsLoading(false));
+  }, [uuid]);
+
+  const formatDate = (d: string | null | undefined) => {
+    if (!d) return "—";
+    try {
+      return new Intl.DateTimeFormat("en-US", {
+        month: "short", day: "numeric", year: "numeric",
+        hour: "2-digit", minute: "2-digit",
+      }).format(new Date(d));
+    } catch { return d; }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-6 text-slate-500 text-xs">
+        <svg className="h-4 w-4 animate-spin text-indigo-500" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+        Loading user profile…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        {error}
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  const roleName =
+    typeof user.user_role === "object" ? user.user_role?.identity : user.user_role;
+  const providerName = user.auth_provider?.identity || "Email";
+
+  return (
+    <div className="rounded-xl border border-indigo-100 bg-indigo-50/30 p-4 text-xs space-y-4">
+      {/* Profile Header */}
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm ring-2 ring-indigo-200/60">
+          {(user.full_name || user.username || "?")[0].toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <p className="font-bold text-slate-900 truncate">{user.full_name || user.username}</p>
+          <p className="text-slate-500 truncate">{user.email}</p>
+        </div>
+        <div className="ml-auto flex flex-col items-end gap-1">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+              user.is_deleted
+                ? "bg-red-100 text-red-700 ring-1 ring-red-200/60"
+                : user.is_active
+                ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/60"
+                : "bg-amber-100 text-amber-700 ring-1 ring-amber-200/60"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                user.is_deleted ? "bg-red-500" : user.is_active ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+            />
+            {user.is_deleted ? "Deleted" : user.is_active ? "Active" : "Inactive"}
+          </span>
+          <span className="inline-flex items-center rounded-md bg-purple-100 px-2 py-0.5 text-[10px] font-semibold text-purple-700 ring-1 ring-purple-200/60 capitalize">
+            {roleName}
+          </span>
+        </div>
+      </div>
+
+      {/* Detail Grid */}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+        <div>
+          <span className="text-slate-400 block mb-0.5">Username</span>
+          <span className="font-semibold text-slate-800">@{user.username}</span>
+        </div>
+        <div>
+          <span className="text-slate-400 block mb-0.5">Auth Provider</span>
+          <span className="font-semibold text-slate-800 uppercase">{providerName}</span>
+        </div>
+        <div>
+          <span className="text-slate-400 block mb-0.5">Phone Number</span>
+          <span className="font-medium text-slate-700">{user.phone_number || "—"}</span>
+        </div>
+        <div>
+          <span className="text-slate-400 block mb-0.5">Email Verified</span>
+          <span className={`font-semibold ${user.email_verified ? "text-emerald-700" : "text-amber-700"}`}>
+            {user.email_verified ? "Verified" : "Unverified"}
+          </span>
+        </div>
+        <div>
+          <span className="text-slate-400 block mb-0.5">Last Login</span>
+          <span className="font-medium text-slate-700">{formatDate(user.last_login)}</span>
+        </div>
+        <div>
+          <span className="text-slate-400 block mb-0.5">Joined</span>
+          <span className="font-medium text-slate-700">{formatDate(user.created)}</span>
+        </div>
+        <div className="col-span-2">
+          <span className="text-slate-400 block mb-0.5">User UUID</span>
+          <span className="font-mono text-[10px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded break-all">
+            {user.uuid}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Main Modal
+// ---------------------------------------------------------------------------
 
 export default function ActivityLogDetailModal({
   logUuid,
@@ -24,28 +160,26 @@ export default function ActivityLogDetailModal({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Controls whether the inline user detail panel is expanded
+  const [showUserDetail, setShowUserDetail] = useState<boolean>(false);
+
   useEffect(() => {
     if (!logUuid) {
       setDetail(null);
+      setShowUserDetail(false);
       return;
     }
 
     setIsLoading(true);
     setError(null);
+    setShowUserDetail(false);
     fetchActivityLogDetail(logUuid)
       .then((res) => {
-        if (res && res.data) {
-          setDetail(res.data);
-        } else {
-          setError("No data received for this log entry.");
-        }
+        if (res?.data) setDetail(res.data);
+        else setError("No data received for this log entry.");
       })
-      .catch((err) => {
-        setError(err.message || "Failed to fetch log details.");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .catch((err) => setError(err.message || "Failed to fetch log details."))
+      .finally(() => setIsLoading(false));
   }, [logUuid]);
 
   if (!logUuid) return null;
@@ -65,16 +199,10 @@ export default function ActivityLogDetailModal({
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return dateStr;
       return new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
+        month: "short", day: "numeric", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
       }).format(date);
-    } catch {
-      return dateStr;
-    }
+    } catch { return dateStr; }
   };
 
   return (
@@ -199,52 +327,75 @@ export default function ActivityLogDetailModal({
                 </div>
               )}
 
-              {/* Grid 3: Associated User Account Details */}
+              {/* Grid 3: Associated User Account — Inline Toggle */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Associated Identity</h4>
                   {detail.user && (
-                    <Link
-                      href={`/administration/users?search=${encodeURIComponent(detail.user.email)}`}
-                      className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
-                      onClick={onClose}
+                    <button
+                      onClick={() => setShowUserDetail((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                        showUserDetail
+                          ? "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700"
+                          : "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70 hover:bg-indigo-100"
+                      }`}
+                      id="toggle-user-detail-btn"
                     >
-                      View User in Accounts &rarr;
-                    </Link>
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                      {showUserDetail ? "Hide User Detail" : "View User Detail"}
+                    </button>
                   )}
                 </div>
+
+                {/* Quick identity summary row (always visible when user exists) */}
                 {detail.user ? (
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-100 bg-slate-50/30 p-4 text-xs">
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Full Name</span>
-                      <span className="font-semibold text-slate-800">{detail.user.full_name || "—"}</span>
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-100 bg-slate-50/30 p-4 text-xs">
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Full Name</span>
+                        <span className="font-semibold text-slate-800">{detail.user.full_name || "—"}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Username</span>
+                        <span className="font-semibold text-slate-800">@{detail.user.username}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Email Address</span>
+                        <span className="font-medium text-slate-700">{detail.user.email}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Account Role</span>
+                        <span className="font-medium text-slate-700">
+                          {typeof detail.user.user_role === "object"
+                            ? detail.user.user_role?.identity
+                            : detail.user.user_role}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Auth Provider</span>
+                        <span className="font-medium text-slate-700 uppercase">
+                          {detail.user.auth_provider?.identity || "Email"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block mb-0.5">Last Login Time</span>
+                        <span className="font-medium text-slate-700">{formatDate(detail.user.last_login)}</span>
+                      </div>
                     </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Username</span>
-                      <span className="font-semibold text-slate-800">@{detail.user.username}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Email Address</span>
-                      <span className="font-medium text-slate-700">{detail.user.email}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Account Role</span>
-                      <span className="font-medium text-slate-700">
-                        {typeof detail.user.user_role === "object"
-                          ? detail.user.user_role?.identity
-                          : detail.user.user_role}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Auth Provider</span>
-                      <span className="font-medium text-slate-700 uppercase">
-                        {detail.user.auth_provider?.identity || "Email"}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Last Login Time</span>
-                      <span className="font-medium text-slate-700">{formatDate(detail.user.last_login)}</span>
-                    </div>
+
+                    {/* Expandable full user detail panel */}
+                    {showUserDetail && detail.user.uuid && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="h-px flex-1 bg-indigo-100" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Full Profile</span>
+                          <div className="h-px flex-1 bg-indigo-100" />
+                        </div>
+                        <UserDetailPanel uuid={detail.user.uuid} />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="rounded-xl border border-slate-100 bg-slate-50/30 p-4 text-xs text-slate-400 italic">
@@ -278,3 +429,5 @@ export default function ActivityLogDetailModal({
     </div>
   );
 }
+
+

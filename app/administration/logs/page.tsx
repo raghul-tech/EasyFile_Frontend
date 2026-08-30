@@ -38,7 +38,7 @@ function LogsDashboardContent() {
     ip_address: "",
     anonymous_id: "",
     location: "",
-    sort_by: "-created",
+    sort_by: "",
   });
 
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);

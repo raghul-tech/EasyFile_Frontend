@@ -68,6 +68,9 @@ const API = {
 
     /** GET — user table metadata (columns, filters, sort options) */
     userListTableMeta: "/admin/access/user/list/table-meta",
+
+    /** GET — single user detail (append uuid) */
+    userDetail: "/admin/access/user/detail/",
   },
 
   // ---------------------------------------------------------------------------
