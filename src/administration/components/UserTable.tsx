@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import type { AdminUserItem, AdminTableMeta } from "../types/admin";
+import Pagination from "./Pagination";
 
 interface UserTableProps {
   users: AdminUserItem[];
@@ -24,7 +26,6 @@ export default function UserTable({
   onPageSizeChange,
 }: UserTableProps) {
   const columnsMap = meta?.columns || {};
-  const totalPages = Math.ceil(count / pageSize) || 1;
 
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return "—";
@@ -75,6 +76,10 @@ export default function UserTable({
     return String(val);
   };
 
+  /** Serial number based on current page position */
+  const getSerialNo = (index: number) =>
+    (currentPage - 1) * pageSize + index + 1;
+
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
       {/* Table Top Bar */}
@@ -92,24 +97,6 @@ export default function UserTable({
             </p>
           </div>
         </div>
-
-        {/* Rows per page selector */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="admin-page-size-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">
-            Rows per page:
-          </label>
-          <select
-            id="admin-page-size-select"
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="rounded-lg border border-slate-200 bg-white py-1.5 px-2.5 text-xs font-medium text-slate-700 shadow-xs focus:border-indigo-400 focus:outline-none cursor-pointer"
-          >
-            <option value={5}>5</option>
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-          </select>
-        </div>
       </div>
 
       {/* Table Data */}
@@ -117,6 +104,7 @@ export default function UserTable({
         <table className="w-full text-left text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <th scope="col" className="py-3.5 px-4 text-center w-14">S.No</th>
               <th scope="col" className="py-3.5 px-4 sm:px-6">User</th>
               {Object.entries(columnsMap).map(([colKey, colLabel]) => {
                 if (colKey === "email" || colKey === "full_name" || colKey === "username") return null;
@@ -126,12 +114,16 @@ export default function UserTable({
                   </th>
                 );
               })}
+              <th scope="col" className="py-3.5 px-4 text-center w-20">Logs</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-slate-800">
             {isLoading ? (
               Array.from({ length: pageSize }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse">
+                  <td className="py-4 px-4 text-center">
+                    <div className="h-3.5 w-6 mx-auto rounded bg-slate-200" />
+                  </td>
                   <td className="py-4 px-4 sm:px-6">
                     <div className="flex items-center gap-3">
                       <div className="h-9 w-9 rounded-full bg-slate-200" />
@@ -148,12 +140,15 @@ export default function UserTable({
                         <div className="h-3.5 w-20 rounded bg-slate-100" />
                       </td>
                     ))}
+                  <td className="py-4 px-4 text-center">
+                    <div className="h-3.5 w-6 mx-auto rounded bg-slate-100" />
+                  </td>
                 </tr>
               ))
             ) : users.length === 0 ? (
               <tr>
                 <td
-                  colSpan={Math.max(Object.keys(columnsMap).length, 1) + 1}
+                  colSpan={Math.max(Object.keys(columnsMap).length, 1) + 3}
                   className="py-12 text-center text-slate-500"
                 >
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
@@ -166,7 +161,7 @@ export default function UserTable({
                 </td>
               </tr>
             ) : (
-              users.map((user) => {
+              users.map((user, index) => {
                 const roleObj = typeof user.user_role === "object" ? user.user_role : { id: user.user_role, identity: user.user_role };
                 const isAdmin = roleObj?.id === "admin";
                 const authProviderId = user.auth_provider?.id || "email";
@@ -176,6 +171,11 @@ export default function UserTable({
                     key={user.uuid || user.id}
                     className="transition-colors hover:bg-slate-50/60"
                   >
+                    {/* S.No Column */}
+                    <td className="py-4 px-4 text-center text-xs font-medium text-slate-400">
+                      {getSerialNo(index)}
+                    </td>
+
                     {/* Primary User Info Column */}
                     <td className="py-4 px-4 sm:px-6">
                       <div className="flex items-center gap-3">
@@ -274,6 +274,20 @@ export default function UserTable({
                         </td>
                       );
                     })}
+
+                    {/* View Logs Action */}
+                    <td className="py-4 px-4 text-center">
+                      <Link
+                        href={`/administration/users/${user.uuid}/logs`}
+                        className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        title={`View activity logs for ${user.full_name || user.username || user.email}`}
+                        id={`view-logs-${user.uuid}`}
+                      >
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </Link>
+                    </td>
                   </tr>
                 );
               })
@@ -282,37 +296,16 @@ export default function UserTable({
         </table>
       </div>
 
-      {/* Pagination Footer */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200/80 bg-slate-50/60 text-xs text-slate-500">
-        <div>
-          Page <span className="font-semibold text-slate-900">{currentPage}</span> of{" "}
-          <span className="font-semibold text-slate-900">{totalPages}</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage <= 1 || isLoading}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Previous
-          </button>
-
-          <button
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage >= totalPages || isLoading}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Next
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      {/* Reusable Pagination Footer */}
+      <Pagination
+        count={count}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        isLoading={isLoading}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+        idPrefix="user"
+      />
     </div>
   );
 }

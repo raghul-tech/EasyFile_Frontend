@@ -34,8 +34,10 @@ export default function UserTableFilters({
     !!filters.user_role ||
     !!filters.auth_provider ||
     (filters.is_deleted !== undefined && filters.is_deleted !== "") ||
-    !!filters.sort_by ||
-    !!filters.ordering;
+    !!filters.sort_by;
+
+  const selectClassName =
+    "w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%2011%201.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[position:right_8px_center] bg-[size:16px_16px] bg-no-repeat transition-colors";
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm">
@@ -74,21 +76,20 @@ export default function UserTableFilters({
             <label htmlFor="admin-sort-by-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">
               Sort By:
             </label>
-            <select
-              id="admin-sort-by-select"
-              value={filters.sort_by || filters.ordering || "-created"}
-              onChange={(e) => {
-                handleFieldChange("sort_by", e.target.value);
-                handleFieldChange("ordering", e.target.value);
-              }}
-              className="rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer"
-            >
-              {Object.entries(sortByOptions).map(([key, label]) => (
-                <option key={key} value={key} className="bg-white text-slate-800">
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="relative min-w-44">
+              <select
+                id="admin-sort-by-select"
+                value={filters.sort_by || "-created"}
+                onChange={(e) => handleFieldChange("sort_by", e.target.value)}
+                className={selectClassName}
+              >
+                {Object.entries(sortByOptions).map(([key, label]) => (
+                  <option key={key} value={key} className="bg-white text-slate-800">
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -102,7 +103,7 @@ export default function UserTableFilters({
             <select
               value={filters.user_role || ""}
               onChange={(e) => handleFieldChange("user_role", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer"
+              className={selectClassName}
               id="admin-filter-role-select"
             >
               <option value="" className="bg-white text-slate-500">All Roles</option>
@@ -122,7 +123,7 @@ export default function UserTableFilters({
             <select
               value={filters.auth_provider || ""}
               onChange={(e) => handleFieldChange("auth_provider", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer"
+              className={selectClassName}
               id="admin-filter-provider-select"
             >
               <option value="" className="bg-white text-slate-500">All Auth Providers</option>
@@ -142,7 +143,7 @@ export default function UserTableFilters({
             <select
               value={filters.is_deleted !== undefined ? String(filters.is_deleted) : ""}
               onChange={(e) => handleFieldChange("is_deleted", e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2 px-3 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer"
+              className={selectClassName}
               id="admin-filter-deleted-select"
             >
               <option value="" className="bg-white text-slate-500">All Accounts</option>
@@ -170,3 +171,4 @@ export default function UserTableFilters({
     </div>
   );
 }
+
