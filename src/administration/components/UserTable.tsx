@@ -180,11 +180,10 @@ export default function UserTable({
                     <td className="py-4 px-4 sm:px-6">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-xs ${
-                            isAdmin
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-xs ${isAdmin
                               ? "bg-gradient-to-tr from-purple-600 to-indigo-600"
                               : "bg-gradient-to-tr from-indigo-500 to-violet-600"
-                          }`}
+                            }`}
                         >
                           {(user.full_name || user.username || user.email || "U").charAt(0).toUpperCase()}
                         </div>
@@ -195,7 +194,7 @@ export default function UserTable({
                             </span>
                             {user.username && user.full_name && (
                               <span className="text-xs text-slate-400 truncate">
-                                (@{user.username})
+                                ({user.username})
                               </span>
                             )}
                           </div>
@@ -213,11 +212,10 @@ export default function UserTable({
                         return (
                           <td key={colKey} className="py-4 px-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                                isAdmin
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${isAdmin
                                   ? "bg-purple-50 text-purple-700 ring-1 ring-purple-200/70"
                                   : "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70"
-                              }`}
+                                }`}
                             >
                               <span className={`h-1.5 w-1.5 rounded-full ${isAdmin ? "bg-purple-500" : "bg-indigo-500"}`} />
                               {roleObj?.identity || (isAdmin ? "Admin" : "User")}
@@ -254,11 +252,10 @@ export default function UserTable({
                         return (
                           <td key={colKey} className="py-4 px-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                                user.is_deleted
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${user.is_deleted
                                   ? "bg-red-50 text-red-700 ring-1 ring-red-200/70"
                                   : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70"
-                              }`}
+                                }`}
                             >
                               <span className={`h-1.5 w-1.5 rounded-full ${user.is_deleted ? "bg-red-500" : "bg-emerald-500"}`} />
                               {user.is_deleted ? "Deleted" : "Active"}
