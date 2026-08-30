@@ -71,7 +71,10 @@ export async function adminGet<T>(
     }
 
     const errorMsg = parseApiErrorPayload(body, "Request failed.");
-    throw new Error(errorMsg);
+    const customErr: any = new Error(errorMsg);
+    customErr.response = response;
+    customErr.status = response.status;
+    throw customErr;
   } catch (error: any) {
     if (axios.isAxiosError(error)) {
       const backendErr = error.response?.data;
@@ -79,7 +82,10 @@ export async function adminGet<T>(
         backendErr,
         error.message || "Request failed."
       );
-      throw new Error(msg);
+      const customErr: any = new Error(msg);
+      customErr.response = error.response;
+      customErr.status = error.response?.status;
+      throw customErr;
     }
     throw error;
   }

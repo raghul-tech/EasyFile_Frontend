@@ -84,10 +84,16 @@ export default function UserActivityLogsPage() {
           setCount(res.data.count || 0);
         }
       } catch (err: any) {
+        const status = err.status || err.response?.status;
         const msg = err.message || "Failed to load activity logs for this user.";
-        setApiError(msg);
-        if (msg.toLowerCase().includes("unauthorized") || msg.toLowerCase().includes("token")) {
-          logout();
+        // If 404 / invalid page number error, consider it end of page list (empty results)
+        if (status === 404 || msg.toLowerCase().includes("invalid page") || msg.toLowerCase().includes("not found")) {
+          setLogs([]);
+        } else {
+          setApiError(msg);
+          if (msg.toLowerCase().includes("unauthorized") || msg.toLowerCase().includes("token")) {
+            logout();
+          }
         }
       } finally {
         setIsDataLoading(false);
