@@ -10,8 +10,12 @@ export default function AdminLoginPage() {
   const { isLoggedIn, isAdmin, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading && isLoggedIn && isAdmin) {
-      router.replace("/administration/users");
+    if (!isLoading && isLoggedIn) {
+      if (isAdmin) {
+        router.replace("/administration/users");
+      } else {
+        router.replace("/");
+      }
     }
   }, [isLoggedIn, isAdmin, isLoading, router]);
 
