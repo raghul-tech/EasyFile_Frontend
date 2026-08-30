@@ -49,6 +49,13 @@ export interface AdminTableMeta {
     [key: string]: any;
   };
   sort_by: Record<string, string>;
+  stats: {
+    total: number;
+    admin: number;
+    user: number;
+    google: number;
+    email: number;
+  }
 }
 
 export interface AdminTableMetaResponse {

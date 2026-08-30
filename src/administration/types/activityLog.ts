@@ -81,6 +81,11 @@ export interface ActivityLogTableMeta {
     [key: string]: any;
   };
   sort_by: Record<string, string>;
+  stats: {
+    total: number;
+    success: number;
+    failed: number;
+  };
 }
 
 export interface ActivityLogTableMetaResponse {

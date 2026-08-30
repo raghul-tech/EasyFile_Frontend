@@ -142,8 +142,9 @@ function LogsDashboardContent() {
   };
 
   // Compute standard summary metrics for logs
-  const successCount = logs.filter((l) => l.status === "success").length;
-  const failureCount = logs.filter((l) => l.status === "failed").length;
+  const successCount = meta?.stats?.success || 0;
+  const failureCount = meta?.stats?.failed || 0;
+  const totalCount = meta?.stats?.total || 0;
 
   if (authLoading) {
     return (
@@ -219,7 +220,7 @@ function LogsDashboardContent() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold tracking-tight text-slate-900">{count}</span>
+              <span className="text-3xl font-extrabold tracking-tight text-slate-900">{totalCount}</span>
               <span className="text-xs text-slate-500">total records</span>
             </div>
           </div>

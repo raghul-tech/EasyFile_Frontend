@@ -109,17 +109,10 @@ export default function AdminUsersDashboardPage() {
   };
 
   // Compute Summary Metrics
-  const adminCount = users.filter((u) => {
-    const roleId = typeof u.user_role === "object" ? u.user_role?.id : u.user_role;
-    return roleId === "admin";
-  }).length;
-
-  const regularCount = users.filter((u) => {
-    const roleId = typeof u.user_role === "object" ? u.user_role?.id : u.user_role;
-    return roleId === "user";
-  }).length;
-
-  const googleCount = users.filter((u) => u.auth_provider?.id === "google").length;
+  const totaluser = meta?.stats.total;
+  const adminCount = meta?.stats.admin;
+  const regularCount = meta?.stats.user;
+  const googleCount = meta?.stats.google;
 
   if (authLoading) {
     return (
@@ -190,7 +183,7 @@ export default function AdminUsersDashboardPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold tracking-tight text-slate-900">{count}</span>
+              <span className="text-3xl font-extrabold tracking-tight text-slate-900">{totaluser}</span>
               <span className="text-xs text-slate-500">registered users</span>
             </div>
           </div>
