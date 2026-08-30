@@ -10,7 +10,7 @@ import UserSettingsDrawer from "./UserSettingsDrawer";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { user, isLoggedIn, logout } = useAuth();
+  const { user, isLoggedIn, isAdmin, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -64,6 +64,26 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          {/* Admin Panel tab link for Admin users */}
+          {mounted && isLoggedIn && isAdmin && (
+            <Link
+              href="/administration/users"
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                pathname.startsWith("/administration")
+                  ? "bg-purple-50 text-purple-700 shadow-xs ring-1 ring-purple-200/60"
+                  : "text-purple-600 hover:bg-purple-50/70"
+              }`}
+              id="nav-admin-panel-link"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-purple-600 to-indigo-600">
+                <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </span>
+              <span>Admin Panel</span>
+            </Link>
+          )}
         </nav>
 
         {/* Auth buttons (desktop) */}
@@ -75,6 +95,11 @@ export default function Navbar() {
                   {user.avatar}
                 </span>
                 <span className="text-xs font-semibold text-slate-700">{user.name}</span>
+                {isAdmin && (
+                  <span className="rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-700 uppercase">
+                    Admin
+                  </span>
+                )}
               </div>
               <button
                 onClick={() => setSettingsOpen(true)}

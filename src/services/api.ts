@@ -57,6 +57,37 @@ const API = {
   },
 
   // ---------------------------------------------------------------------------
+  // Admin — Management
+  // ---------------------------------------------------------------------------
+  admin: {
+    /** POST — email/password/role admin login */
+    login: "/access/login",
+
+    /** GET — paginated admin user list */
+    userList: "/admin/access/user/list/",
+
+    /** GET — user table metadata (columns, filters, sort options) */
+    userListTableMeta: "/admin/access/user/list/table-meta",
+
+    /** GET — single user detail (append uuid) */
+    userDetail: "/admin/access/user/detail/",
+  },
+
+  // ---------------------------------------------------------------------------
+  // Activity Logs — File Tool Usage Tracking (Admin)
+  // ---------------------------------------------------------------------------
+  activityLogs: {
+    /** GET — paginated file tool activity log list */
+    list: "/activity-logs/file-tool-activity/list/",
+
+    /** GET — table metadata (columns, filter_data, sort_by) */
+    tableMeta: "/activity-logs/file-tool-activity/list/table-meta",
+
+    /** GET — single activity log detail (append uuid) */
+    detail: "/activity-logs/file-tool-activity/detail/",
+  },
+
+  // ---------------------------------------------------------------------------
   // Tools — File Processing
   // ---------------------------------------------------------------------------
   tools: {

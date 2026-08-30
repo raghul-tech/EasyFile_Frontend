@@ -262,10 +262,11 @@ export async function convertPngToIco(file: File): Promise<ProcessedFileResult> 
  */
 export async function loginUser(
   email: string,
-  password: string
+  password: string,
+  user_role?: string
 ): Promise<AuthResult> {
   try {
-    const data = await apiClient.login(email, password);
+    const data = await apiClient.login(email, password, user_role);
     return {
       success: true,
       user: mapBackendUser(data),
