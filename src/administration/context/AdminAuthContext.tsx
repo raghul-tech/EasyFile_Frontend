@@ -7,6 +7,7 @@ import {
   getAdminToken,
   clearAdminAuthSession,
 } from "../services/adminApi";
+import { apiClient } from "@/src/services/apiClient";
 import type { AdminUserItem } from "../types/admin";
 import { getCookie, CookieKeys } from "@/src/services/cookie";
 
@@ -78,12 +79,20 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const logout = useCallback(() => {
-    clearAdminAuthSession();
-    setAdminUser(null);
-    setAdminToken(null);
-    setError(null);
-    router.replace("/administration/login");
+  const logout = useCallback(async () => {
+    try {
+      // 1. First hit backend logout API while admin session token is still active
+      await apiClient.logout();
+    } catch {
+      // Ignore network errors so client session is always cleaned up
+    } finally {
+      // 2. Clear admin session after API call
+      clearAdminAuthSession();
+      setAdminUser(null);
+      setAdminToken(null);
+      setError(null);
+      router.replace("/administration/login");
+    }
   }, [router]);
 
   const clearError = useCallback(() => {

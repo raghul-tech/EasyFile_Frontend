@@ -316,15 +316,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
-  const logout = useCallback(() => {
-    // 1. Immediately clear local state & session cookies
-    clearAuthSession();
-    setError(null);
-
-    // 2. Asynchronously notify backend of logout
-    apiLogoutUser().catch(() => {
-      // Ignore network errors on logout
-    });
+  const logout = useCallback(async () => {
+    try {
+      // 1. First notify backend of logout while Authorization header is still intact
+      await apiLogoutUser();
+    } catch {
+      // Ignore network / server errors on logout so client always clears
+    } finally {
+      // 2. Clear local state and session cookies after hitting the API
+      clearAuthSession();
+      setError(null);
+    }
   }, []);
 
   const deleteAccount = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
