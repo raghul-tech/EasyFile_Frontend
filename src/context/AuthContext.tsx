@@ -13,6 +13,7 @@ import {
   deleteUserAccount as apiDeleteUser,
   type AuthResult,
 } from "@/src/services/mockApi";
+import { getCookie, setCookie, removeCookie, CookieKeys } from "@/src/services/cookie";
 
 
 // ---------------------------------------------------------------------------
@@ -34,9 +35,11 @@ export interface User {
 interface AuthContextValue {
   user: User | null;
   isLoggedIn: boolean;
+  isAdmin: boolean;
   isLoading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string, user_role?: string) => Promise<boolean>;
+  adminLogin: (email: string, password: string) => Promise<boolean>;
   googleLogin: () => Promise<boolean>;
   sendOtp: (
     fullName: string,
@@ -87,8 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const storedToken = localStorage.getItem("easyfile_token");
-    const storedUserStr = localStorage.getItem("easyfile_user");
+    const storedToken = getCookie(CookieKeys.USER_TOKEN);
+    const storedUserStr = getCookie(CookieKeys.USER_SESSION);
 
     // Populate local session state first to make UI interactive instantly
     if (storedToken && storedUserStr) {
@@ -109,9 +112,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((result) => {
         if (result.success && result.user) {
           setUser(result.user);
-          localStorage.setItem("easyfile_user", JSON.stringify(result.user));
+          setCookie(CookieKeys.USER_SESSION, JSON.stringify(result.user));
           if (result.user.token) {
-            localStorage.setItem("easyfile_token", result.user.token);
+            setCookie(CookieKeys.USER_TOKEN, result.user.token);
           }
         } else {
           clearAuthSession();
@@ -129,12 +132,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(userData);
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("easyfile_user", JSON.stringify(userData));
+        setCookie(CookieKeys.USER_SESSION, JSON.stringify(userData));
         if (userData.token) {
-          localStorage.setItem("easyfile_token", userData.token);
+          setCookie(CookieKeys.USER_TOKEN, userData.token);
         }
       } catch {
-        // Ignore localStorage error
+        // Ignore cookie error
       }
     }
   };
@@ -143,33 +146,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem("easyfile_user");
-        localStorage.removeItem("easyfile_token");
+        removeCookie(CookieKeys.USER_SESSION);
+        removeCookie(CookieKeys.USER_TOKEN);
+        removeCookie(CookieKeys.ADMIN_SESSION);
+        removeCookie(CookieKeys.ADMIN_TOKEN);
       } catch {
-        // Ignore localStorage error
+        // Ignore cookie error
       }
     }
   };
 
-  const login = useCallback(async (email: string, password: string): Promise<boolean> => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result: AuthResult = await apiLogin(email, password);
-      if (result.success && result.user) {
-        saveAuthSession(result.user);
+  const login = useCallback(
+    async (email: string, password: string, user_role?: string): Promise<boolean> => {
+      setIsLoading(true);
+      setError(null);
+      // Wipe any existing session before initiating a new login call
+      clearAuthSession();
+      try {
+        const result: AuthResult = await apiLogin(email, password, user_role);
+        if (result.success && result.user) {
+          saveAuthSession(result.user);
+          setIsLoading(false);
+          return true;
+        }
+        setError(result.error || "Login failed");
         setIsLoading(false);
-        return true;
+        return false;
+      } catch (err: any) {
+        setError(err.message || "Something went wrong. Please try again.");
+        setIsLoading(false);
+        return false;
       }
-      setError(result.error || "Login failed");
-      setIsLoading(false);
-      return false;
-    } catch (err: any) {
-      setError(err.message || "Something went wrong. Please try again.");
-      setIsLoading(false);
-      return false;
-    }
-  }, []);
+    },
+    []
+  );
+
+  const adminLogin = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      return login(email, password, "admin");
+    },
+    [login]
+  );
 
   const googleLogin = useCallback(async (): Promise<boolean> => {
     setIsLoading(true);
@@ -299,15 +316,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user]
   );
 
-  const logout = useCallback(async () => {
-    try {
-      await apiLogoutUser();
-    } catch {
-      // Proceed to clear session locally even if server returns error
-    } finally {
-      clearAuthSession();
-      setError(null);
-    }
+  const logout = useCallback(() => {
+    // 1. Immediately clear local state & session cookies
+    clearAuthSession();
+    setError(null);
+
+    // 2. Asynchronously notify backend of logout
+    apiLogoutUser().catch(() => {
+      // Ignore network errors on logout
+    });
   }, []);
 
   const deleteAccount = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
@@ -332,14 +349,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveAuthSession(userData);
   }, []);
 
+  const isAdmin =
+    user !== null &&
+    (user.user_role === "admin" ||
+      (typeof user.user_role === "object" && user.user_role !== null && (user.user_role as any).id === "admin"));
+
   return (
     <AuthContext.Provider
       value={{
         user,
         isLoggedIn: user !== null,
+        isAdmin,
         isLoading,
         error,
         login,
+        adminLogin,
         googleLogin,
         sendOtp,
         verifyOtp,

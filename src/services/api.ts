@@ -57,6 +57,20 @@ const API = {
   },
 
   // ---------------------------------------------------------------------------
+  // Admin — Management
+  // ---------------------------------------------------------------------------
+  admin: {
+    /** POST — email/password/role admin login */
+    login: "/access/login",
+
+    /** GET — paginated admin user list */
+    userList: "/admin/access/user/list/",
+
+    /** GET — user table metadata (columns, filters, sort options) */
+    userListTableMeta: "/admin/access/user/list/table-meta",
+  },
+
+  // ---------------------------------------------------------------------------
   // Tools — File Processing
   // ---------------------------------------------------------------------------
   tools: {
