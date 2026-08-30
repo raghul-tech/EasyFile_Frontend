@@ -66,10 +66,14 @@ export default function AdminUsersDashboardPage() {
     setApiError(null);
 
     try {
+      const meta = await fetchAdminUserListTableMeta();
       const res = await fetchAdminUserList(filters);
       if (res && res.data) {
         setUsers(res.data.results || []);
         setCount(res.data.count || 0);
+      }
+      if (meta && meta.data) {
+        setMeta(meta.data);
       }
     } catch (err: any) {
       const status = err.status || err.response?.status;

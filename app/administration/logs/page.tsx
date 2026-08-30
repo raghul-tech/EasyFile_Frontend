@@ -89,10 +89,14 @@ function LogsDashboardContent() {
       setApiError(null);
 
       try {
+        const meta = await fetchActivityLogsMeta();
         const res = await fetchActivityLogs(filters, targetUrl);
         if (res && res.data) {
           setLogs(res.data.results || []);
           setCount(res.data.count || 0);
+        }
+        if (meta && meta.data) {
+          setMeta(meta.data);
         }
       } catch (err: any) {
         const status = err.status || err.response?.status;
