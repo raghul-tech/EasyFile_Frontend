@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import API from "./api";
+import { getCookie, CookieKeys } from "./cookie";
 
 // ---------------------------------------------------------------------------
 // Unified API Response Schema
@@ -238,7 +239,7 @@ export class ApiClient {
     // Attach stored bearer token to every request if present
     this.client.interceptors.request.use((config) => {
       if (typeof window !== "undefined") {
-        const token = localStorage.getItem("easyfile_token");
+        const token = getCookie(CookieKeys.USER_TOKEN) || getCookie(CookieKeys.ADMIN_TOKEN);
         if (token) {
           config.headers.Authorization = `Token ${token}`;
         }
@@ -253,7 +254,7 @@ export class ApiClient {
   private getAuthHeaders(): Record<string, string> {
     const headers: Record<string, string> = {};
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("easyfile_token");
+      const token = getCookie(CookieKeys.USER_TOKEN) || getCookie(CookieKeys.ADMIN_TOKEN);
       if (token) {
         headers["Authorization"] = `Token ${token}`;
       }
@@ -307,10 +308,15 @@ export class ApiClient {
   /** POST /access/login */
   public async login(
     email: string,
-    password: string
+    password: string,
+    user_role?: string
   ): Promise<BackendUserData> {
+    const payload: Record<string, any> = { email, password };
+    if (user_role) {
+      payload.user_role = user_role;
+    }
     return this.handleResponse<BackendUserData>(
-      this.client.post(API.auth.login, { email, password })
+      this.client.post(API.auth.login, payload)
     );
   }
 
