@@ -40,8 +40,8 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Tool Menubar (Inline links instead of dropdown) */}
-        <nav aria-label="Tools menubar" className="hidden lg:flex items-center gap-1 py-2">
+        {/* Desktop Tool Menubar (Inline links) */}
+        <nav aria-label="Tools menubar" className="hidden lg:flex items-center gap-1.5 py-2">
           {tools.filter((t) => t.showInNav).map((tool) => {
             const href = `/${tool.slug}`;
             const isActive = pathname === href;
@@ -49,15 +49,28 @@ export default function Navbar() {
               <Link
                 key={tool.slug}
                 href={href}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${isActive
-                  ? "bg-indigo-50 text-indigo-700 shadow-xs ring-1 ring-indigo-200/60"
-                  : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${isActive
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 id={`nav-tool-${tool.slug}`}
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br ${tool.gradient}`}>
-                  <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tool.svgIconPath} />
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br ${tool.gradient} shadow-2xs`}
+                >
+                  <svg
+                    className="h-3 w-3 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d={tool.svgIconPath}
+                    />
                   </svg>
                 </span>
                 <span>{tool.name}</span>
@@ -69,11 +82,10 @@ export default function Navbar() {
           {mounted && isLoggedIn && isAdmin && (
             <Link
               href="/administration/users"
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                pathname.startsWith("/administration")
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${pathname.startsWith("/administration")
                   ? "bg-purple-50 text-purple-700 shadow-xs ring-1 ring-purple-200/60"
                   : "text-purple-600 hover:bg-purple-50/70"
-              }`}
+                }`}
               id="nav-admin-panel-link"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-purple-600 to-indigo-600">
