@@ -97,6 +97,8 @@ const API = {
     /** POST multipart/form-data — convert Excel/CSV to PDF */
     excelToPdf: "/filetools/excel-to-pdf",
 
+    imageToPdf: "/filetools/img-to-pdf",
+
     /** POST multipart/form-data — resize an image */
     resizeImage: "/filetools/resize-img",
 
