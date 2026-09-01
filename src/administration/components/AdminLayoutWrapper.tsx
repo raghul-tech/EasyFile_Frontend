@@ -7,7 +7,7 @@
 // The full UI (sidebar + children) only renders once isLoggedIn && isAdmin.
 // While auth is resolving a spinner is shown — no admin UI flashes ever.
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/src/context/AuthContext";
@@ -20,6 +20,11 @@ export default function AdminLayoutWrapper({ children }: AdminLayoutWrapperProps
   const pathname = usePathname();
   const router = useRouter();
   const { isLoggedIn, isAdmin, isLoading: authLoading } = useAuth();
+
+  // Prevent hydration mismatch: auth state is unknown on the server.
+  // Defer all conditional rendering until after the first client paint.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const isLoginPage = pathname === "/administration/login";
 
@@ -35,6 +40,9 @@ export default function AdminLayoutWrapper({ children }: AdminLayoutWrapperProps
     return <>{children}</>;
   }
 
+  // Before mount, render nothing — server and client agree on an empty shell.
+  if (!mounted) return null;
+
   // ─── Auth gate: spinner until session is confirmed ──────────────────────────
   if (authLoading || !isLoggedIn || !isAdmin) {
     return (
@@ -49,6 +57,7 @@ export default function AdminLayoutWrapper({ children }: AdminLayoutWrapperProps
       </div>
     );
   }
+
 
   // ─── Protected layout ───────────────────────────────────────────────────────
   const isUsersActive =

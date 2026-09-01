@@ -10,7 +10,7 @@
 
 import React, { useEffect, useState } from "react";
 import { fetchActivityLogDetail, fetchAdminUserDetail } from "../services/adminApi";
-import type { ActivityLogDetail } from "../types/activityLog";
+import type { ActivityLogDetail, LocationMetadata } from "../types/activityLog";
 import type { AdminUserItem } from "../types/admin";
 
 interface ActivityLogDetailModalProps {
@@ -143,6 +143,130 @@ function UserDetailPanel({ uuid }: { uuid: string }) {
             {user.uuid}
           </span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Location Metadata Panel
+// ---------------------------------------------------------------------------
+
+function LocationMetadataSection({ meta }: { meta: LocationMetadata }) {
+  const hasCoords =
+    meta.lat !== null && meta.lat !== undefined &&
+    meta.lon !== null && meta.lon !== undefined;
+
+  const mapsUrl = hasCoords
+    ? `https://www.google.com/maps?q=${meta.lat},${meta.lon}`
+    : null;
+
+  const MetaCell = ({
+    label,
+    value,
+    mono = false,
+    wide = false,
+  }: {
+    label: string;
+    value: string | number | null | undefined;
+    mono?: boolean;
+    wide?: boolean;
+  }) => (
+    <div className={wide ? "col-span-2" : ""}>
+      <span className="text-slate-400 block mb-0.5">{label}</span>
+      {value !== null && value !== undefined && String(value).trim() !== "" ? (
+        <span
+          className={`font-medium text-slate-700 ${
+            mono ? "font-mono text-[10px] bg-slate-100 px-1.5 py-0.5 rounded" : ""
+          }`}
+        >
+          {String(value)}
+        </span>
+      ) : (
+        <span className="text-slate-300 italic">—</span>
+      )}
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Network &amp; Location Intelligence
+        </h4>
+        {mapsUrl && (
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold bg-sky-50 text-sky-700 ring-1 ring-sky-200/70 hover:bg-sky-100 transition-colors"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            View on Maps
+          </a>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-slate-100 bg-slate-50/30 p-4 text-xs space-y-4">
+        {/* Row 1: ISP / Network */}
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-2">
+            Network
+          </p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <MetaCell label="ISP" value={meta.isp} />
+            <MetaCell label="Organisation" value={meta.org} />
+            <MetaCell label="AS Number / Name" value={meta.as} wide />
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="border-t border-slate-100" />
+
+        {/* Row 2: Geographic */}
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-2">
+            Geographic
+          </p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <MetaCell label="Country" value={meta.country} />
+            <MetaCell
+              label="Country Code"
+              value={
+                meta.countryCode
+                  ? `${meta.countryCode}`
+                  : null
+              }
+            />
+            <MetaCell label="Region" value={meta.regionName} />
+            <MetaCell label="Region Code" value={meta.region} />
+            <MetaCell label="City" value={meta.city} />
+            <MetaCell label="Postal / ZIP" value={meta.zip} />
+            <MetaCell label="Timezone" value={meta.timezone} />
+            <MetaCell label="Lookup IP" value={meta.query} mono />
+          </div>
+        </div>
+
+        {/* Row 3: Coordinates */}
+        {hasCoords && (
+          <>
+            <div className="border-t border-slate-100" />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-2">
+                Coordinates
+              </p>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                <MetaCell label="Latitude" value={meta.lat} mono />
+                <MetaCell label="Longitude" value={meta.lon} mono />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -325,6 +449,11 @@ export default function ActivityLogDetailModal({
                     {detail.error_message}
                   </pre>
                 </div>
+              )}
+
+              {/* Grid 3: Network & Location Intelligence */}
+              {detail.location_metadata && (
+                <LocationMetadataSection meta={detail.location_metadata} />
               )}
 
               {/* Grid 3: Associated User Account — Inline Toggle */}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 import type { AdminTableMeta, AdminUserListQueryParams } from "../types/admin";
 
 interface UserTableFiltersProps {
@@ -8,6 +10,88 @@ interface UserTableFiltersProps {
   onChange: (newFilters: AdminUserListQueryParams) => void;
   onReset: () => void;
   isLoading?: boolean;
+}
+
+interface FilterOption {
+  label: string;
+  value: string;
+}
+
+interface FilterSelectProps {
+  id: string;
+  value: string;
+  options: FilterOption[];
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+function FilterSelect({ id, value, options, onChange, className = "" }: FilterSelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectRef = useRef<HTMLDivElement>(null);
+  const selectedOption = options.find((option) => option.value === value) ?? options[0];
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!selectRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  return (
+    <div ref={selectRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        id={id}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-2 text-left text-xs text-slate-800 transition-all hover:border-slate-300 hover:bg-white focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+      >
+        <span className="truncate">{selectedOption?.label}</span>
+        <svg className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-20 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10" role="listbox" aria-labelledby={id}>
+          {options.map((option) => {
+            const isSelected = option.value === value;
+            return (
+              <button
+                type="button"
+                key={option.value}
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(option.value);
+                  setIsOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${isSelected ? "bg-indigo-50 font-semibold text-indigo-700" : "text-slate-700 hover:bg-slate-100"}`}
+              >
+                <span className="truncate">{option.label}</span>
+                {isSelected && (
+                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="m5 12 4 4L19 6" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function UserTableFilters({
@@ -35,9 +119,6 @@ export default function UserTableFilters({
     !!filters.auth_provider ||
     (filters.is_deleted !== undefined && filters.is_deleted !== "") ||
     !!filters.sort_by;
-
-  const selectClassName =
-    "w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-xs text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%2011%201.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')] bg-[position:right_8px_center] bg-[size:16px_16px] bg-no-repeat transition-colors";
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm">
@@ -76,20 +157,13 @@ export default function UserTableFilters({
             <label htmlFor="admin-sort-by-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">
               Sort By:
             </label>
-            <div className="relative min-w-44">
-              <select
+            <FilterSelect
                 id="admin-sort-by-select"
                 value={filters.sort_by || "-created"}
-                onChange={(e) => handleFieldChange("sort_by", e.target.value)}
-                className={selectClassName}
-              >
-                {Object.entries(sortByOptions).map(([key, label]) => (
-                  <option key={key} value={key} className="bg-white text-slate-800">
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                onChange={(value) => handleFieldChange("sort_by", value)}
+                options={Object.entries(sortByOptions).map(([value, label]) => ({ value, label }))}
+                className="min-w-44"
+              />
           </div>
         </div>
 
@@ -100,19 +174,12 @@ export default function UserTableFilters({
             <label className="mb-1.5 block text-[11px] font-semibold tracking-wider uppercase text-slate-500">
               User Role
             </label>
-            <select
+            <FilterSelect
               value={filters.user_role || ""}
-              onChange={(e) => handleFieldChange("user_role", e.target.value)}
-              className={selectClassName}
               id="admin-filter-role-select"
-            >
-              <option value="" className="bg-white text-slate-500">All Roles</option>
-              {userRoleOptions.map((role) => (
-                <option key={role.id} value={role.id} className="bg-white text-slate-800">
-                  {role.identity}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => handleFieldChange("user_role", value)}
+              options={[{ value: "", label: "All Roles" }, ...userRoleOptions.map((role) => ({ value: role.id, label: role.identity }))]}
+            />
           </div>
 
           {/* Auth Provider Filter */}
@@ -120,19 +187,12 @@ export default function UserTableFilters({
             <label className="mb-1.5 block text-[11px] font-semibold tracking-wider uppercase text-slate-500">
               Auth Provider
             </label>
-            <select
+            <FilterSelect
               value={filters.auth_provider || ""}
-              onChange={(e) => handleFieldChange("auth_provider", e.target.value)}
-              className={selectClassName}
               id="admin-filter-provider-select"
-            >
-              <option value="" className="bg-white text-slate-500">All Auth Providers</option>
-              {authProviderOptions.map((provider) => (
-                <option key={provider.id} value={provider.id} className="bg-white text-slate-800">
-                  {provider.identity}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => handleFieldChange("auth_provider", value)}
+              options={[{ value: "", label: "All Auth Providers" }, ...authProviderOptions.map((provider) => ({ value: provider.id, label: provider.identity }))]}
+            />
           </div>
 
           {/* Is Deleted Status Filter */}
@@ -140,16 +200,16 @@ export default function UserTableFilters({
             <label className="mb-1.5 block text-[11px] font-semibold tracking-wider uppercase text-slate-500">
               Account Status
             </label>
-            <select
+            <FilterSelect
               value={filters.is_deleted !== undefined ? String(filters.is_deleted) : ""}
-              onChange={(e) => handleFieldChange("is_deleted", e.target.value)}
-              className={selectClassName}
               id="admin-filter-deleted-select"
-            >
-              <option value="" className="bg-white text-slate-500">All Accounts</option>
-              <option value="false" className="bg-white text-emerald-700 font-medium">Active Accounts Only</option>
-              <option value="true" className="bg-white text-red-700 font-medium">Deleted Accounts Only</option>
-            </select>
+              onChange={(value) => handleFieldChange("is_deleted", value)}
+              options={[
+                { value: "", label: "All Accounts" },
+                { value: "false", label: "Active Accounts Only" },
+                { value: "true", label: "Deleted Accounts Only" },
+              ]}
+            />
           </div>
 
           {/* Reset Filters & Action */}
