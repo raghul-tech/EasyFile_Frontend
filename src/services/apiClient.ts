@@ -670,6 +670,30 @@ export class ApiClient {
     throw new Error("Conversion timed out. Please try again.");
   }
 
+  /** POST /filetools/img-to-pdf â€” converts an uploaded image to PDF. */
+  public async imageToPdf(file: File): Promise<{ blob: Blob; fileName: string }> {
+    const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+    const form = new FormData();
+    form.append("file", file);
+
+    const response = await fetch(`${baseURL}${API.tools.imageToPdf}`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        await extractErrorMessage(response, "Image to PDF conversion failed. Please try again.")
+      );
+    }
+
+    return {
+      blob: await response.blob(),
+      fileName: `${file.name.replace(/\.[^.]+$/, "")}.pdf`,
+    };
+  }
+
   public jpgToPng(file: File) {
     return this.uploadFile(API.tools.jpgToPng, file);
   }

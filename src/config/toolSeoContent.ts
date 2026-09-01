@@ -119,6 +119,38 @@ export const toolSeoContent: Record<string, ToolSeoEntry> = {
     ],
   },
 
+  "img-to-pdf": {
+    summary:
+      "EasyFile's Image to PDF converter turns photos, scans, graphics, and screenshots into clean, high-resolution PDF documents instantly. Whether you need to combine receipts for expense reports, submit documents for official applications, or create printable PDF files from JPG, PNG, WebP, GIF, BMP, or TIFF images, our tool converts your files securely in seconds with zero loss in visual clarity.",
+    steps: [
+      "Upload your image (JPG, PNG, WebP, GIF, BMP, or TIFF) by dragging it into the drop zone or browsing your device.",
+      "Click «Convert Image to PDF» to start the instant server-side conversion.",
+      "Download your polished, ready-to-share PDF document immediately.",
+    ],
+    faqs: [
+      {
+        q: "Which image formats can I convert to PDF?",
+        a: "You can convert JPG/JPEG, PNG, WebP, GIF, BMP, and TIFF images to PDF format.",
+      },
+      {
+        q: "Is Image to PDF conversion completely free?",
+        a: "Yes — 100% free with no hidden fees, no subscriptions, no daily limits, and absolutely no watermarks added.",
+      },
+      {
+        q: "Will my image quality or resolution be reduced in the PDF?",
+        a: "No. EasyFile embeds your image at its native resolution inside the PDF document, preserving sharp details, text clarity, and accurate colors.",
+      },
+      {
+        q: "Are my uploaded images stored on your servers?",
+        a: "No. Your files are processed securely in memory to generate the PDF and are immediately discarded. We never store or share your personal documents.",
+      },
+      {
+        q: "Can I convert photos taken from mobile phones?",
+        a: "Yes. Photos from iPhone, Android, digital cameras, and scanned documents (JPG, PNG, HEIC converted to JPG, etc.) are all fully supported.",
+      },
+    ],
+  },
+
   "image-resizer": {
     summary:
       "EasyFile's image resizer lets you set an exact pixel width and height — or scale by percentage — for any JPG, PNG, WebP, GIF, or BMP image, with an optional aspect-ratio lock to prevent distortion. It's the quickest way to prepare profile photos, social-media banners, thumbnails, or any image that needs to fit a specific size requirement. No account, no software, no watermarks.",

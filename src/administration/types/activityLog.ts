@@ -40,6 +40,26 @@ export interface ActivityLogUser {
 }
 
 /**
+ * Geolocation / ISP metadata returned by the IP-lookup service
+ */
+export interface LocationMetadata {
+  query: string | null;
+  status: string | null;
+  country: string | null;
+  countryCode: string | null;
+  region: string | null;
+  regionName: string | null;
+  city: string | null;
+  zip: string | null;
+  lat: number | null;
+  lon: number | null;
+  timezone: string | null;
+  isp: string | null;
+  org: string | null;
+  as: string | null;
+}
+
+/**
  * Full detail of a single activity log entry (from the detail API)
  */
 export interface ActivityLogDetail extends ActivityLogItem {
@@ -49,6 +69,7 @@ export interface ActivityLogDetail extends ActivityLogItem {
   file_format: string | null;
   error_message: string | null;
   status_code: number | null;
+  location_metadata: LocationMetadata | null;
 }
 
 /**

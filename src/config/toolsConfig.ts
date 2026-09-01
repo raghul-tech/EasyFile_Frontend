@@ -103,6 +103,26 @@ export const tools: ToolConfig[] = [
     processFn: excelToPdf,
     showInNav: true,
   },
+
+  {
+    slug: "img-to-pdf",
+    name: "Image to PDF",
+    shortName: "Convert",
+    description: "Convert an image into a shareable PDF document",
+    longDescription:
+      "Upload JPG, PNG, WebP, GIF, BMP, or TIFF images and convert them into clean, high-resolution PDF documents instantly.",
+    seoDescription:
+      "Convert JPG, PNG, WebP, GIF, BMP, and TIFF images to PDF online for free — no signup required. Instant conversion and download.",
+    category: "pdf",
+    badge: "Image → PDF",
+    svgIconPath:
+      "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+    gradient: "from-rose-500 to-red-600",
+    acceptedTypes: ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tiff",
+    acceptedLabel: "Image files (JPG, PNG, WebP, GIF, BMP, TIFF)",
+    processFn: notImplemented,
+    showInNav: true,
+  },
   {
     slug: "image-resizer",
     name: "Image Resizer",
