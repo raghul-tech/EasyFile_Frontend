@@ -3,6 +3,7 @@ import { Inter, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/src/context/AuthContext";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/src/components/Footer";
+import AdSidebarLayout from "@/src/components/AdSidebarLayout";
 import "./globals.css";
 
 const inter = Inter({
@@ -60,16 +61,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full`}>
       <head>
-        <link rel="icon" href="/favicon.png" sizes="any" />
-        <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
-        <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
-        <link rel="shortcut icon" href="/favicon.png" />
-        <link rel="apple-touch-icon" href="/favicon.png" sizes="180x180" />
+        {/* Favicon declarations */}
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/favicon180x180.png" />
+        {/* Google AdSense */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-4648033476274708"}`}
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="flex min-h-full flex-col bg-white text-slate-900 antialiased">
         <AuthProvider>
           <Navbar />
-          <main className="flex flex-1 flex-col">{children}</main>
+          <AdSidebarLayout
+            sidebarSlot={process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID || "9811653209"}
+            mobileSlot={process.env.NEXT_PUBLIC_ADSENSE_MOBILE_SLOT_ID || "9811653209"}
+          >
+            <main className="flex flex-1 flex-col">{children}</main>
+          </AdSidebarLayout>
           <Footer />
         </AuthProvider>
       </body>
