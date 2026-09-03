@@ -135,7 +135,10 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
   const countrySearchRef = useRef<HTMLInputElement>(null);
 
   // Fetch country codes from CountriesNow API (with fallback)
+  // Only fetched when a user is authenticated — avoids unnecessary external
+  // API calls for unauthenticated visitors.
   useEffect(() => {
+    if (!user) return; // ← skip if not logged in
     let cancelled = false;
     async function fetchCountries() {
       try {
@@ -170,7 +173,7 @@ export default function UserSettingsDrawer({ isOpen, onClose }: UserSettingsDraw
     }
     fetchCountries();
     return () => { cancelled = true; };
-  }, []);
+  }, [user]); // re-run if auth state changes
 
   // Sync state when drawer opens or user details load
   useEffect(() => {
