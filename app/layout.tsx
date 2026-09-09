@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { AuthProvider } from "@/src/context/AuthContext";
 import Navbar from "@/src/components/Navbar";
 import Footer from "@/src/components/Footer";
@@ -34,26 +35,27 @@ export const metadata: Metadata = {
     "free file tools",
     "online file converter",
   ],
-  // ── Google Search Console verification ──────────────────────────────────────
-  // 1. Go to https://search.google.com/search-console
-  // 2. Add https://easy-file.in as a property
-  // 3. Choose "HTML tag" verification → copy the content="..." value
-  // 4. Replace "YOUR_GOOGLE_VERIFICATION_CODE_HERE" with that value
-  // ────────────────────────────────────────────────────────────────────────────
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION_CODE,
-  },
+
+  // No verification meta tag needed — this domain is verified via DNS TXT record.
+  // verification: {
+  //   google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION_CODE,
+  // },
+
+
+  // Single source of truth for favicons — no duplicate manual <link> tags in <head>.
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
       { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon512x512.png", sizes: "512x512", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
-    apple: [{ url: "/favicon.png", sizes: "180x180", type: "image/png" }],
+    apple: [
+      { url: "/favicon180x180.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -61,25 +63,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full`}>
       <head>
-        {/* Favicon declarations */}
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
-        <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
-        <link rel="apple-touch-icon" href="/favicon180x180.png" />
-        {/* Google AdSense */}
-        <script
+        {/* Google AdSense — loaded via next/script for proper load-order handling */}
+        <Script
           async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-4648033476274708"}`}
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
+            }`}
           crossOrigin="anonymous"
+          strategy="afterInteractive"
         />
       </head>
       <body className="flex min-h-full flex-col bg-white text-slate-900 antialiased">
         <AuthProvider>
           <Navbar />
           <AdSidebarLayout
-            sidebarSlot={process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID || "9811653209"}
-            mobileSlot={process.env.NEXT_PUBLIC_ADSENSE_MOBILE_SLOT_ID || "9811653209"}
+          // sidebarSlot={process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID}
+          // mobileSlot={process.env.NEXT_PUBLIC_ADSENSE_MOBILE_SLOT_ID}
           >
             <main className="flex flex-1 flex-col">{children}</main>
           </AdSidebarLayout>

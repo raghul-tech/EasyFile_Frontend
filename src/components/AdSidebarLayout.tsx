@@ -9,9 +9,9 @@ interface AdSidebarLayoutProps {
 }
 
 const DEFAULT_SIDEBAR_SLOT =
-  process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID || "9811653209";
+  process.env.NEXT_PUBLIC_ADSENSE_SIDEBAR_SLOT_ID;
 const DEFAULT_MOBILE_SLOT =
-  process.env.NEXT_PUBLIC_ADSENSE_MOBILE_SLOT_ID || "9811653209";
+  process.env.NEXT_PUBLIC_ADSENSE_MOBILE_SLOT_ID;
 
 /**
  * AdSidebarLayout — wraps any page content with sticky sidebar ads on wide desktop screens
